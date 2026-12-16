@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Harmony Pad — генеративний гармонічний ембієнт-пад для живого виконання з низьким навантаженням на GPU.">
-<link rel="canonical" href="https://andriitab.github.io/harmonypad/">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#09181c">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -129,7 +128,6 @@ body.live .core-glow{opacity:.95}
 .dial button.k-chord[aria-pressed="true"]{background:var(--acc);color:var(--on);border-color:var(--acc)}
 .dial button.k-chord.pending{border-color:var(--acc2)}
 
-/* Зменшені додаткові акорди; другий опущений нижче */
 .extra-chords{
   position:relative;width:100%;max-width:356px;height:86px;margin:-4px auto 4px;
 }
@@ -1656,6 +1654,10 @@ $('#copyCard').onclick=()=>{
   const mark=()=>{btn.dataset.done='1';btn.textContent=T[lang].copied;setTimeout(()=>{delete btn.dataset.done;btn.textContent=T[lang].copy;},1800);};
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(CARD_NUM).then(mark).catch(()=>{});
 };
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+}
 
 document.addEventListener('visibilitychange',()=>{if(isPadLive()&&ctx&&ctx.state!=='running') ctx.resume().catch(()=>{});});
 
