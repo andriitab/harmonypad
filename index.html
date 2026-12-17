@@ -1,1669 +1,687 @@
-<!doctype html>
-<html lang="uk">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Harmony Pad — генеративний гармонічний ембієнт-пад для живого виконання з низьким навантаженням на GPU.">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#09181c">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Harmony Pad">
-<title>Harmony Pad</title>
-<style>
-:root{
-  --h:174;--m:1;color-scheme:dark;
-  --bg:#09181c;
-  --ink:#eef7f5;
-  --mut:#94b5b0;
-  --srf:#10262c;
-  --srf-hi:#17363e;
-  --line:#27525c;
-  --acc:#38d6c4;
-  --acc2:#9ef0c8;
-  --on:#061717;
-  --font-ui:"Plus Jakarta Sans","Inter","Segoe UI",system-ui,-apple-system,sans-serif;
-  --font-mono:"JetBrains Mono","Fira Code","SFMono-Regular",Consolas,monospace;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-}
-*,*::before,*::after{box-sizing:inherit}
-html,body{margin:0;min-height:100%}
-body{
-  background:var(--bg);
-  color:var(--ink);
-  font:400 14.5px/1.55 var(--font-ui);
-  overflow-x:hidden;
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANDRII TABOROV — VINEYARD UKRAINE</title>
+  <!-- Фавікон на основі наданої іконки Harmony Pad -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23081619'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2338d6c4' stroke-width='2' stroke-opacity='0.65'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%2310262c' stroke='%2338d6c4' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='10' r='3.6' fill='%2338d6c4'/%3E%3Ccircle cx='51' cy='21' r='3.2' fill='%2338d6c4'/%3E%3Ccircle cx='51' cy='43' r='3.2' fill='%2338d6c4'/%3E%3Ccircle cx='32' cy='54' r='3.6' fill='%2338d6c4'/%3E%3Ccircle cx='13' cy='43' r='3.2' fill='%2338d6c4'/%3E%3Ccircle cx='13' cy='21' r='3.2' fill='%2338d6c4'/%3E%3Ccircle cx='22' cy='60' r='2.1' fill='%239ef0c8'/%3E%3Ccircle cx='32' cy='61' r='2.1' fill='%239ef0c8'/%3E%3Ccircle cx='42' cy='60' r='2.1' fill='%239ef0c8'/%3E%3Ctext x='32' y='37' text-anchor='middle' fill='%23eef7f5' font-family='Inter, Arial, sans-serif' font-size='15' font-weight='700'%3EC%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #141414;
+      --bg-bottom: #000000;
+      --border-line: rgba(255, 255, 255, 0.14);
+    }
 
-main{max-width:440px;margin:0 auto;padding:18px 16px 46px;position:relative}
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+    }
 
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
-h1{font:700 26px/1.15 var(--font-ui);margin:0;letter-spacing:-.015em}
-h1 .w2{color:var(--acc2);font-weight:500}
-.lang{display:flex;gap:3px;padding:3px;background:var(--srf);border:1px solid var(--line);border-radius:10px}
-.lang button{padding:4px 9px;border-radius:7px;border:none;background:transparent;color:var(--mut);font:600 11px var(--font-mono);letter-spacing:.04em;cursor:pointer}
-.lang button[aria-pressed="true"]{background:var(--acc);color:var(--on)}
+    html, body {
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(180deg, var(--bg-top) 0%, #070707 45%, var(--bg-bottom) 100%);
+      color: #f4f4f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
 
-p.lead{margin:0 0 12px;color:var(--mut);font-size:13px;line-height:1.48}
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
 
-.keys-split{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.key-col{padding:8px;border-radius:12px;background:var(--srf);border:1px solid var(--line)}
-.key-col-title{
-  font:600 10.5px/1 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;
-  color:var(--mut);margin-bottom:6px;text-align:center;
-}
-.key-col-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.key-col-grid button{
-  padding:6px 0;border-radius:8px;border:1px solid var(--line);
-  background:var(--srf-hi);color:var(--ink);
-  font:600 11.5px/1.1 var(--font-ui);cursor:pointer;
-}
-.key-col-grid button:hover{border-color:var(--acc)}
-.key-col-grid button[aria-pressed="true"]{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700}
+    .grid-frame {
+      border: 1px solid var(--border-line);
+      background: rgba(10, 10, 10, 0.72);
+    }
 
-.dial{position:relative;width:100%;max-width:356px;aspect-ratio:1;margin:2px auto 8px}
+    .border-strict {
+      border-color: var(--border-line) !important;
+    }
 
-.dreamcatcher-bg{
-  position:absolute;
-  left:50%;
-  top:50%;
-  width:108%;
-  height:148%;
-  transform:translate(-50%,-36.2%);
-  color:var(--acc);
-  opacity:.17;
-  pointer-events:none;
-}
-.dreamcatcher-bg svg{
-  width:100%;
-  height:100%;
-  display:block;
-}
+    .portrait-stage {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      overflow: hidden;
+      background: #0c0c0c;
+    }
 
-.core-glow{
-  position:absolute;inset:24%;border-radius:50%;
-  background:radial-gradient(circle,rgba(56,214,196,.22) 0%,rgba(158,240,200,.08) 48%,transparent 72%);
-  opacity:.35;pointer-events:none;
-}
-body.live .core-glow{opacity:.95}
+    @media (min-width: 768px) {
+      .portrait-stage {
+        height: 620px;
+      }
+    }
 
-.mid-readout{
-  position:absolute;inset:27%;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  text-align:center;
-}
-.mid-key-tag{font:600 10px/1 var(--font-mono);color:var(--acc2);letter-spacing:.05em;text-transform:uppercase;pointer-events:none}
-.mid-chord{font:700 28px/1.05 var(--font-ui);letter-spacing:-.02em;color:var(--ink);pointer-events:none}
-.mid-pending{font:600 10px/1 var(--font-mono);color:var(--acc);min-height:11px;pointer-events:none}
+    .portrait-stage img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: 50% 15%;
+      filter: contrast(1.06) brightness(0.95);
+      transition: opacity 0.35s ease, transform 0.5s ease;
+    }
 
-#centerPadBtn{
-  margin-top:4px;
-  padding:4px 10px;
-  border:none;
-  border-bottom:1.5px solid var(--acc);
-  background:transparent;
-  color:var(--acc);
-  font:700 10.5px/1 var(--font-mono);
-  letter-spacing:.14em;
-  text-transform:uppercase;
-  cursor:pointer;
-}
-#centerPadBtn:hover{color:var(--acc2);border-bottom-color:var(--acc2)}
-#centerPadBtn[aria-pressed="true"]{color:var(--acc2);border-bottom-color:var(--acc2)}
+    .portrait-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.15) 0%,
+        rgba(0, 0, 0, 0) 45%,
+        rgba(0, 0, 0, 0.85) 100%
+      );
+      pointer-events: none;
+    }
 
-.dial button.k-chord{
-  position:absolute;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
-  border:1.5px solid var(--line);
-  background:var(--srf);
-  color:var(--ink);padding:0;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  font:700 19.5px/1 var(--font-ui);letter-spacing:-.01em;
-}
-.dial button.k-chord:hover{border-color:var(--acc);background:var(--srf-hi)}
-.dial button.k-chord[aria-pressed="true"]{background:var(--acc);color:var(--on);border-color:var(--acc)}
-.dial button.k-chord.pending{border-color:var(--acc2)}
+    .btn-strict {
+      border: 1px solid var(--border-line);
+      background: transparent;
+      color: #e4e4e7;
+      transition: all 0.2s ease;
+    }
 
-.extra-chords{
-  position:relative;width:100%;max-width:356px;height:86px;margin:-4px auto 4px;
-}
-.extra-chords button{
-  position:absolute;width:17.5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
-  border:1.5px solid var(--line);
-  background:var(--srf);
-  color:var(--ink);padding:0;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  font:700 14px/1 var(--font-ui);
-}
-.extra-chords button:hover{border-color:var(--acc);background:var(--srf-hi)}
-.extra-chords button[aria-pressed="true"]{background:var(--acc);color:var(--on);border-color:var(--acc)}
-.extra-chords button.pending{border-color:var(--acc2)}
+    .btn-strict:hover,
+    .btn-strict[aria-pressed="true"] {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
 
-.chord-mods{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:20px 0 12px}
-.chord-mods button{
-  padding:6px 10px;border-radius:8px;border:1px solid var(--line);
-  background:var(--srf);color:var(--ink);
-  font:600 10.5px/1 var(--font-mono);letter-spacing:.02em;cursor:pointer;
-}
-.chord-mods button:hover{border-color:var(--acc);background:var(--srf-hi)}
-.chord-mods button[aria-pressed="true"]{background:var(--acc);color:var(--on);border-color:var(--acc)}
-.chord-mods button.armed-green{
-  background:rgba(158,240,200,.18);
-  color:var(--acc2);
-  border-color:var(--acc2);
-}
+    .social-icon-btn {
+      border: 1px solid var(--border-line);
+      background: rgba(255, 255, 255, 0.03);
+      color: #d4d4d8;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+    }
 
-.hint{color:var(--mut);font-size:12px;margin:0 0 8px;text-align:center}
-#statusMsg{font-size:12px;color:var(--acc);text-align:center;min-height:16px;margin-bottom:4px}
+    .social-icon-btn:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
 
-details.settings-collapse{
-  margin-top:12px;border-radius:12px;background:var(--srf);border:1px solid var(--line);padding:4px 12px 10px;
-}
-details.settings-collapse > summary{list-style:none;cursor:pointer;padding:8px 2px;font:600 12.5px var(--font-ui);color:var(--acc2);display:flex;align-items:center;justify-content:space-between}
-details.settings-collapse > summary::-webkit-details-marker{display:none}
-details.settings-collapse > summary::after{content:"▾";font-size:12px;color:var(--mut)}
+    .tool-card {
+      border: 1px solid var(--border-line);
+      background: rgba(255, 255, 255, 0.02);
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
 
-.controls-open{margin-top:8px}
-h2{font:600 12.5px var(--font-ui);margin:0 0 10px;color:var(--acc2);display:flex;align-items:center;gap:6px}
+    .tool-card-aurora {
+      border-color: rgba(125, 211, 252, 0.26);
+      background: linear-gradient(90deg, rgba(125, 211, 252, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+    }
 
-label.slider-row{display:grid;grid-template-columns:132px 1fr 44px;align-items:center;gap:10px;padding:6px 0;font-size:13px}
-label.slider-row span:first-child{color:var(--ink);font-weight:500}
-label.slider-row span:last-child{color:var(--acc);font:500 12px var(--font-mono);text-align:right}
-input[type=range]{width:100%;accent-color:var(--acc);margin:0;cursor:pointer}
+    .tool-card-aurora:hover {
+      border-color: rgba(125, 211, 252, 0.55);
+      background: linear-gradient(90deg, rgba(125, 211, 252, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+    }
 
-.trl{margin:14px 0 8px;color:var(--mut);font-size:11.5px;font-weight:500}
-.seg{display:flex;gap:7px;margin-bottom:4px}
-.seg button{flex:1;padding:8px 4px;border-radius:9px;border:1px solid var(--line);background:var(--srf-hi);color:var(--ink);font:600 11.5px var(--font-ui);cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+    .tool-card-living {
+      border-color: rgba(162, 223, 83, 0.26);
+      background: linear-gradient(90deg, rgba(162, 223, 83, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+    }
 
-.horizon-wrap{display:flex;flex-direction:column;align-items:center;margin-top:14px;padding:8px 0 4px;border-top:1px solid var(--line);user-select:none;touch-action:none}
-.horizon-title{font-size:12.5px;font-weight:600;color:var(--acc2);margin-bottom:8px}
-.horizon-dial{position:relative;width:62px;height:62px;border-radius:50%;cursor:ns-resize;display:flex;align-items:center;justify-content:center}
-.horizon-dial svg{width:100%;height:100%;display:block;overflow:visible}
-.horizon-cap{position:absolute;width:42px;height:42px;border-radius:50%;background:var(--srf-hi);border:1px solid var(--line);pointer-events:none}
-.horizon-ptr{position:absolute;width:2.5px;height:13px;top:4px;left:50%;margin-left:-1.25px;border-radius:2px;background:var(--acc);transform-origin:1.25px 17px;pointer-events:none}
-.horizon-val{margin-top:6px;font:600 12px var(--font-mono);color:var(--acc)}
+    .tool-card-living:hover {
+      border-color: rgba(162, 223, 83, 0.55);
+      background: linear-gradient(90deg, rgba(162, 223, 83, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+    }
 
-.story,.about-seo{margin-top:18px;color:var(--mut);font-size:12.5px;line-height:1.62}
-.about-seo{margin-top:10px}
-.story p,.about-seo p{margin:0}
-.story a,.about-seo a,.free a{color:var(--acc);text-decoration:none;border-bottom:1px dashed var(--acc)}
+    .tool-card-harmony {
+      border-color: rgba(56, 214, 196, 0.28);
+      background: linear-gradient(90deg, rgba(56, 214, 196, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+    }
 
-.free{margin-top:16px;padding:14px 12px;border-radius:12px;background:var(--srf);border:1px solid var(--line);text-align:center;font-size:12.5px}
-.free h2{justify-content:center;margin-bottom:6px}
-.free p{color:var(--mut);margin:0}
+    .tool-card-harmony:hover {
+      border-color: rgba(56, 214, 196, 0.58);
+      background: linear-gradient(90deg, rgba(56, 214, 196, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+    }
 
-.jar-box{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
-.qr-wrap{background:#fff;padding:10px;border-radius:10px;line-height:0}
-.qr-wrap svg{width:136px;height:136px;display:block}
-.card-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:var(--mut)}
-.card-num{font-family:var(--font-mono);color:var(--ink);font-weight:600}
-.copy-btn{padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--srf-hi);color:var(--acc);font:600 11.5px var(--font-ui);cursor:pointer}
+    .pad-wordmark {
+      font-family: "Arial Narrow", "Liberation Sans Narrow", "Roboto Condensed", Arial, sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      color: #f4f4f5;
+    }
 
-button:focus-visible,input:focus-visible,.horizon-dial:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-</style>
+    .pad-wordmark .pad-accent {
+      color: #a2df53;
+    }
+
+    .pad-wordmark .aurora-accent {
+      color: #7dd3fc;
+    }
+
+    .pad-wordmark .harmony-accent {
+      color: #38d6c4;
+    }
+
+    .qr-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col justify-between">
 
-<main>
-<div class="top">
-  <h1 data-t="title"></h1>
-  <div class="lang">
-    <button type="button" data-l="en">EN</button>
-    <button type="button" data-l="uk">UA</button>
-  </div>
-</div>
-<p class="lead" data-t="lead"></p>
+  <!-- TOP BAR -->
+  <header class="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-5 pb-3 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+      <div class="flex items-center gap-3">
+        <a href="https://t.me/ANDRII_TABOROV" target="_blank" rel="noopener noreferrer"
+           data-i18n="brandName"
+           class="font-mono-tech text-xs sm:text-sm tracking-[0.22em] uppercase text-white font-medium hover:text-zinc-300 transition-colors">
+          ANDRII TABOROV
+        </a>
+      </div>
 
-<div class="keys-split">
-  <div class="key-col">
-    <div class="key-col-title" data-t="majCol"></div>
-    <div class="key-col-grid" id="majKeysGrid"></div>
-  </div>
-  <div class="key-col">
-    <div class="key-col-title" data-t="minCol"></div>
-    <div class="key-col-grid" id="minKeysGrid"></div>
-  </div>
-</div>
+      <span class="text-white/20 hidden sm:inline">|</span>
 
-<div class="dial" id="dial">
-  <div class="dreamcatcher-bg" aria-hidden="true">
-    <svg viewBox="0 0 360 532" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="180" cy="178" r="154" stroke-width="6.5"/>
-      <circle cx="180" cy="178" r="145" stroke-width="2.2"/>
-      <circle cx="180" cy="178" r="145" stroke-width="5.5" stroke-dasharray="7 6"/>
-
-      <g stroke-width="1.6">
-        <circle cx="180" cy="178" r="118"/>
-        <path d="M180 178 C154 146, 154 96, 180 60 C206 96, 206 146, 180 178 Z"/>
-        <path d="M180 178 C212 152, 262 152, 298 178 C262 204, 212 204, 180 178 Z"/>
-        <path d="M180 178 C206 210, 206 260, 180 296 C154 260, 154 210, 180 178 Z"/>
-        <path d="M180 178 C148 204, 98 204, 62 178 C98 152, 148 152, 180 178 Z"/>
-
-        <path d="M180 178 C158 138, 186 86, 263 95 C254 172, 202 200, 180 178 Z"/>
-        <path d="M180 178 C220 156, 272 184, 263 261 C186 252, 158 200, 180 178 Z"/>
-        <path d="M180 178 C202 218, 174 270, 97 261 C106 184, 158 156, 180 178 Z"/>
-        <path d="M180 178 C140 200, 88 172, 97 95 C174 104, 202 156, 180 178 Z"/>
-
-        <circle cx="180" cy="118" r="3" fill="currentColor"/>
-        <circle cx="240" cy="178" r="3" fill="currentColor"/>
-        <circle cx="180" cy="238" r="3" fill="currentColor"/>
-        <circle cx="120" cy="178" r="3" fill="currentColor"/>
-        <circle cx="222" cy="136" r="2.6" fill="currentColor"/>
-        <circle cx="222" cy="220" r="2.6" fill="currentColor"/>
-        <circle cx="138" cy="220" r="2.6" fill="currentColor"/>
-        <circle cx="138" cy="136" r="2.6" fill="currentColor"/>
-      </g>
-
-      <g>
-        <line x1="118" y1="324" x2="118" y2="478" stroke-width="1.8"/>
-        <circle cx="118" cy="338" r="5" fill="currentColor"/>
-        <circle cx="118" cy="356" r="3.4" fill="currentColor"/>
-        <circle cx="118" cy="372" r="2.4"/>
-        <path d="M118 380 C94 408, 92 456, 118 494 C144 456, 142 408, 118 380 Z" fill="currentColor" fill-opacity="0.22" stroke-width="1.8"/>
-        <path d="M118 380 C94 408, 92 456, 118 494 C144 456, 142 408, 118 380 Z" stroke-width="1.8"/>
-        <line x1="118" y1="384" x2="118" y2="490" stroke-width="1.5"/>
-        <path d="M118 400 L105 391 M118 400 L131 391 M118 418 L102 408 M118 418 L134 408 M118 436 L101 426 M118 436 L135 426 M118 454 L104 445 M118 454 L132 445 M118 472 L108 465 M118 472 L128 465" stroke-width="1.35"/>
-      </g>
-
-      <g>
-        <line x1="180" y1="332" x2="180" y2="504" stroke-width="2.1"/>
-        <circle cx="180" cy="346" r="6.2" fill="currentColor"/>
-        <circle cx="180" cy="366" r="4.2" fill="currentColor"/>
-        <circle cx="180" cy="382" r="2.8"/>
-        <path d="M180 390 C150 424, 148 480, 180 524 C212 480, 210 424, 180 390 Z" fill="currentColor" fill-opacity="0.25" stroke-width="2.1"/>
-        <path d="M180 390 C150 424, 148 480, 180 524 C212 480, 210 424, 180 390 Z" stroke-width="2.1"/>
-        <line x1="180" y1="395" x2="180" y2="518" stroke-width="1.7"/>
-        <path d="M180 412 L164 402 M180 412 L196 402 M180 432 L160 421 M180 432 L200 421 M180 452 L159 441 M180 452 L201 441 M180 472 L162 462 M180 472 L198 462 M180 492 L166 483 M180 492 L194 483 M180 508 L172 502 M180 508 L188 502" stroke-width="1.45"/>
-      </g>
-
-      <g>
-        <line x1="242" y1="324" x2="242" y2="478" stroke-width="1.8"/>
-        <circle cx="242" cy="338" r="5" fill="currentColor"/>
-        <circle cx="242" cy="356" r="3.4" fill="currentColor"/>
-        <circle cx="242" cy="372" r="2.4"/>
-        <path d="M242 380 C218 408, 216 456, 242 494 C268 456, 266 408, 242 380 Z" fill="currentColor" fill-opacity="0.22" stroke-width="1.8"/>
-        <path d="M242 380 C218 408, 216 456, 242 494 C268 456, 266 408, 242 380 Z" stroke-width="1.8"/>
-        <line x1="242" y1="384" x2="242" y2="490" stroke-width="1.5"/>
-        <path d="M242 400 L229 391 M242 400 L255 391 M242 418 L226 408 M242 418 L258 408 M242 436 L225 426 M242 436 L259 426 M242 454 L228 445 M242 454 L256 445 M242 472 L232 465 M242 472 L252 465" stroke-width="1.35"/>
-      </g>
-    </svg>
-  </div>
-  <div class="core-glow"></div>
-  <div class="mid-readout">
-    <div class="mid-key-tag" id="midKeyTag">KEY C</div>
-    <div class="mid-chord" id="midChord">C</div>
-    <div class="mid-pending" id="midPending"></div>
-    <button type="button" id="centerPadBtn" aria-pressed="true" aria-label="Start/Stop toggle"></button>
-  </div>
-</div>
-
-<div class="extra-chords" id="specialBtns"></div>
-
-<div class="chord-mods" id="chordMods">
-  <button type="button" data-mod="sus2">sus2</button>
-  <button type="button" data-mod="sus4">sus4</button>
-  <button type="button" data-mod="maj7">maj7</button>
-  <button type="button" data-mod="7">7</button>
-  <button type="button" data-mod="9">9</button>
-  <button type="button" data-mod="11">11</button>
-</div>
-
-<p class="hint" data-t="hint"></p>
-<div id="statusMsg" role="status" aria-live="polite"></div>
-
-<details class="settings-collapse">
-  <summary data-t="settingsSummary"></summary>
-  <div class="controls-open">
-    <h2 data-t="layers"></h2>
-    <div id="layers"></div>
-    <div class="trl" data-t="tr"></div>
-    <div class="seg" id="trs"></div>
-  </div>
-  <div id="horizonMount"></div>
-</details>
-
-<section class="story"><p id="story"></p></section>
-<section class="about-seo"><p id="aboutSeo"></p></section>
-<section class="free">
-  <h2 data-t="free"></h2>
-  <p id="freeText"></p>
-  <div class="jar-box">
-    <div class="qr-wrap" id="qrMount" aria-label="QR code — На розвиток"></div>
-    <div class="card-row">
-      <span id="cardLbl"></span>
-      <span class="card-num">4874 1000 3580 0385</span>
-      <button type="button" class="copy-btn" id="copyCard"></button>
+      <!-- СОЦІАЛЬНІ ІКОНКИ -->
+      <div class="flex items-center gap-2">
+        <a href="https://t.me/ANDRII_TABOROV" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="Telegram" aria-label="Telegram">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.03-1.99 1.27-5.62 3.72-.53.36-1.01.54-1.44.53-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.35-.49.96-.75 3.78-1.65 6.31-2.74 7.58-3.27 3.61-1.51 4.36-1.77 4.85-1.78.11 0 .35.03.5.15.13.11.17.26.19.37 0 .07.02.24 0 .38z"/></svg>
+        </a>
+        <a href="tel:+380689012110" class="social-icon-btn" title="Phone" aria-label="Phone">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+        </a>
+        <a href="https://instagram.com/aotaborov" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="Instagram" aria-label="Instagram">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        </a>
+      </div>
     </div>
-  </div>
-</section>
-</main>
 
-<script>
-const NN=['C','C♯','D','Eb','E','F','F♯','G','G♯','A','Bb','B'];
-const MODES={
-  maj:[0,2,4,5,7,9,11],
-  min:[0,2,3,5,7,8,10]
-};
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-1" role="group" aria-label="Language switcher">
+        <button id="langEn" onclick="setLang('en')" class="btn-strict font-mono-tech text-[10px] tracking-[0.16em] uppercase px-2 py-1 cursor-pointer">EN</button>
+        <button id="langUk" onclick="setLang('uk')" class="btn-strict font-mono-tech text-[10px] tracking-[0.16em] uppercase px-2 py-1 cursor-pointer">UA</button>
+      </div>
+      <div class="font-mono-tech text-[11px] sm:text-xs tracking-[0.22em] uppercase text-zinc-500">
+        VINEYARD UKRAINE
+      </div>
+    </div>
+  </header>
 
-const DIATONIC_6={
-  maj:[
-    {semi:0,  qual:'maj'},
-    {semi:5,  qual:'maj'},
-    {semi:7,  qual:'maj'},
-    {semi:9,  qual:'min'},
-    {semi:2,  qual:'min'},
-    {semi:4,  qual:'min'}
-  ],
-  min:[
-    {semi:0,  qual:'min'},
-    {semi:8,  qual:'maj'},
-    {semi:3,  qual:'maj'},
-    {semi:10, qual:'maj'},
-    {semi:5,  qual:'min'},
-    {semi:7,  qual:'min'}
-  ]
-};
+  <!-- MAIN 2-COLUMN CARD -->
+  <main class="w-full max-w-6xl mx-auto px-5 sm:px-8 my-0 flex-1">
+    <div class="grid-frame w-full grid grid-cols-1 md:grid-cols-2 items-start">
 
-const SPECIAL_CHORDS={
-  min:[
-    {semi:7,  qual:'maj'},
-    {semi:5,  qual:'maj'},
-    {semi:1,  qual:'maj'}
-  ],
-  maj:[
-    {semi:5,  qual:'min'},
-    {semi:10, qual:'maj'},
-    {semi:2,  qual:'maj'}
-  ]
-};
+      <!-- LEFT COLUMN: STICKY PORTRAIT + SUPPORT BLOCK -->
+      <div class="flex flex-col border-b md:border-b-0 md:border-r border-strict md:sticky md:top-6 md:self-start">
+        <div class="px-5 py-3 border-b border-strict flex items-center justify-between bg-black/50">
+          <span id="photoLabel" class="font-mono-tech text-[11px] tracking-[0.2em] uppercase text-zinc-400">
+            PORTRAIT // 01
+          </span>
+          <button id="togglePhotoBtn" onclick="togglePhoto()"
+                  class="btn-strict font-mono-tech text-[10px] tracking-[0.18em] uppercase px-2.5 py-1 cursor-pointer">
+            [ STAGE / BASS ]
+          </button>
+        </div>
 
-const EVO_BASE=24;
-const PAD_CFG={detuneCents:9.8,subStack:0.35,chorus:0.45,cutoffHz:860,resonance:2.0,warmth:0.18,attack:1.6,decay:3.8,sustain:0.78,release:3.6,lfoRate:0.022,lfoDepth:0.32,width:1.0};
+        <div class="portrait-stage flex items-center justify-center cursor-pointer group border-b border-strict"
+             onclick="window.open('https://t.me/ANDRII_TABOROV', '_blank')">
+          <img id="mainPhoto"
+               src="portrait.jpg"
+               alt="Andrii Taborov"
+               onerror="handleMissingImg(this, 'portrait.jpg')" />
+          <div class="portrait-vignette"></div>
 
-const REF={
-  sub:[1.45,36],
-  warm:[0.44,39],
-  glass:[1.75,66],
-  comet:[0.45,62],
-  stars:[0.85,56],
-  air:[0.22,13],
-  space:[0.62,78]
-};
+          <div id="photoFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-zinc-950">
+            <span data-i18n="awaitingFile" class="font-mono-tech text-xs tracking-[0.2em] text-zinc-500 uppercase mb-2">[ AWAITING FILE ]</span>
+            <span id="missingFileName" class="font-mono-tech text-sm text-zinc-300">portrait.jpg</span>
+          </div>
+        </div>
 
-const S={
-  tr:'soft',
-  key:0,
-  mode:'maj',
-  slot:{bank:'wheel',idx:0},
-  chordMod:null,
-  armedMod:null,
-  modVariant:0,
-  padEnabled:true,
-  space:0.78,
-  horizon:1.0,
-  masterGain:1.15,
-  vol:Object.fromEntries(Object.entries(REF).filter(([k])=>k!=='space').map(([k,[g,p]])=>[k,g*(p/100)]))
-};
+        <!-- Monobank QR under Photo -->
+        <div class="p-5 sm:p-6 bg-black/50 flex flex-row items-center gap-4 sm:gap-5">
+          <div class="w-28 h-28 sm:w-32 sm:h-32 shrink-0 flex items-center justify-center bg-white p-2">
+            <a href="https://send.monobank.ua/jar/5ghiM5J4jj" target="_blank" rel="noopener noreferrer"
+               id="qrJarMount"
+               class="qr-box block w-full h-full flex items-center justify-center cursor-pointer transition-transform duration-200 hover:scale-105"
+               title="Monobank Jar — На розвиток"
+               aria-label="QR Monobank — На розвиток"></a>
+          </div>
 
-const $=s=>document.querySelector(s);
-const UPD=[];
-const JAR_URL='https://send.monobank.ua/jar/5ghiM5J4jj';
-const CARD_NUM='4874 1000 3580 0385';
+          <div class="flex flex-col justify-center min-w-0 flex-1">
+            <p id="monoDesc" class="text-xs text-zinc-300 leading-relaxed mb-2"></p>
+            <div class="flex flex-wrap items-center gap-2 mb-2.5 font-mono-tech text-[11px] text-zinc-300">
+              <span data-i18n="cardLabel" class="text-zinc-500"></span>
+              <span class="text-white select-all">4874 1000 3580 0385</span>
+              <button type="button" id="copyCardBtn" onclick="copyJarCard()"
+                      class="btn-strict font-mono-tech text-[10px] tracking-[0.14em] uppercase px-2 py-0.5 cursor-pointer">
+                COPY
+              </button>
+            </div>
+            <a href="https://send.monobank.ua/jar/5ghiM5J4jj" target="_blank" rel="noopener noreferrer"
+               data-i18n="monoCta"
+               class="font-mono-tech text-[11px] text-white underline underline-offset-4 hover:text-zinc-300 transition-colors inline-flex items-center gap-1 w-fit">
+              <span>[ OPEN JAR ]</span>
+            </a>
+          </div>
+        </div>
+      </div>
 
-const ANTI_SPAM_GUARD_MS=140;
-let lastChordInputAt=0;
+      <!-- RIGHT COLUMN: SCROLLABLE BIO + WEB TOOLS BLOCK -->
+      <div class="flex flex-col justify-between p-6 sm:p-8 lg:p-10 bg-black/40">
 
-const T={
-  en:{
-    title:'Harmony <span class="w2">Pad</span>',
-    lead:'Live-performance harmonic ambient pad with low GPU overhead. Chords follow tonal harmony; modifiers queue for the next chord.',
-    startBtn:'START',
-    stopBtn:'PAUSE',
-    hint:'Tap a chord to play or re-accent; modifiers queue for the next chord and cycle color on re-tap.',
-    majCol:'Major Keys',
-    minCol:'Minor Keys',
-    settingsSummary:'Layers & Horizon',
-    layers:'Voices',
-    masterGainLabel:'Master Boost',
-    sub:'Ice',warm:'Harmony Pad',glass:'Guitar Plucks',comet:'Distant Voice',stars:'Stars',air:'Polar Breeze',space:'Space',
-    horizon:'Horizon',tr:'Key Shift',tr_off:'Direct',tr_soft:'Harmony',tr_epic:'Polar Arc',
-    free:'It is free.',
-    freeText:'If this tool is helpful and brings value, support the author via <a href="https://send.monobank.ua/jar/5ghiM5J4jj" target="_blank" rel="noopener">Monobank Jar</a>.',
-    cardLbl:'Jar card:',copy:'Copy',copied:'Copied',
-    story:'<a href="https://andriitab.github.io/personal/">Andrii Taborov</a> created <strong>Harmony Pad</strong> for live performance: instead of drifting aimlessly, the six wheel chords hold your home harmony while the three lower chords open expressive detours—like a warm major turn in minor or a tender minor shade in major—giving a song room to breathe without losing its ground.',
-    aboutSeo:'On stage or in rehearsal, <strong>Harmony Pad</strong> keeps hands free: modifiers arm quietly for the next chord and shift voicing color on re-tap, <strong>Horizon</strong> brings the pad closer or pushes it out into deep mist, and <strong>Key Shift</strong> moves smoothly across the sky or steps straight into a new key with minimal graphics load.',
-    audioErr:'Unable to initialize Web Audio in this browser.'
-  },
-  uk:{
-    title:'Гармонія <span class="w2">пад</span>',
-    lead:'Живий гармонічний ембієнт-пад із низьким навантаженням на GPU. Акорди будуються за гармонією тональності; модифікатори діють на наступний крок.',
-    startBtn:'СТАРТ',
-    stopBtn:'ПАУЗА',
-    hint:'Акорд запускає або акцентує поточний звук; модифікатор заряджається на наступний акорд, а повторне натискання змінює відтінок.',
-    majCol:'Мажори',
-    minCol:'Мінори',
-    settingsSummary:'Шари та горизонт',
-    layers:'Голоси',
-    masterGainLabel:'Загальна гучність',
-    sub:'Крига',warm:'Гармонічний пед',glass:'Гітарні перебори',comet:'Далекий голос',stars:'Зірки',air:'Полярний вітер',space:'Простір',
-    horizon:'Горизонт',tr:'Зміна тональності',tr_off:'Прямо',tr_soft:'Гармонія',tr_epic:'Полярна дуга',
-    free:'Це безкоштовно.',
-    freeText:'Якщо інструмент подобається і приносить користь  — підтримайте автора через <a href="https://send.monobank.ua/jar/5ghiM5J4jj" target="_blank" rel="noopener">Банку «На розвиток»</a>.',
-    cardLbl:'Картка Банки:',copy:'Копіювати',copied:'Скопійовано',
-    story:'<a href="https://andriitab.github.io/personal/">Андрій Таборов</a> створив <strong>Harmony Pad</strong> для живого виконання: шість акордів у колі тримають природну опору тональності, а три нижні акорди слугують для живих образних поворотів — додають світла в мінорі або м’якої задуми в мажорі, коли пісні потрібен новий подих.',
-    aboutSeo:'Під час гри <strong>Harmony Pad</strong> працює як чутливий підклад під руку: модифікатори заряджаються на наступний акорд і міняють відтінок при повторному дотику, <strong>Горизонт</strong> підводить звук ближче або відпускає у далечінь, а <strong>Зміна тональності</strong> веде крізь м’який перехід або перемикає прямо без зайвого навантаження на графіку.',
-    audioErr:'Не вдалося ініціалізувати Web Audio у цьому браузері.'
-  }
-};
+        <!-- Intro Text & Bio -->
+        <div class="pb-5 sm:pb-6 border-b border-strict">
+          <h2 data-i18n="roleTitle" class="font-mono-tech text-xs sm:text-sm tracking-[0.2em] uppercase text-white font-semibold mb-3">
+            MUSICIAN, MINISTER
+          </h2>
 
-let lang='uk';
-try{lang=localStorage.getItem('lang')||'uk';}catch(e){}
-if(!T[lang]) lang='uk';
-try{const q=localStorage.getItem('tr');if(['off','soft','epic'].includes(q)) S.tr=q;}catch(e){}
+          <p id="bioPara1" class="text-xs sm:text-sm text-zinc-300 leading-relaxed font-normal mb-3"></p>
 
-function resolveSlotInfo(slot){
-  const list=slot.bank==='special'?SPECIAL_CHORDS[S.mode]:DIATONIC_6[S.mode];
-  const item=list[slot.idx%list.length];
-  const rootPc=(S.key+item.semi)%12;
-  const label=NN[rootPc]+(item.qual==='min'?'m':'');
-  return {...item,rootPc,label};
-}
+          <p id="bioPara2" class="text-xs sm:text-sm text-zinc-300 leading-relaxed font-normal mb-3"></p>
 
-function getActiveChordInfo(){
-  const base=resolveSlotInfo(S.slot);
-  let suffix=base.qual==='min'?'m':'';
-  if(S.chordMod) suffix=(base.qual==='min'?'m':'')+S.chordMod;
-  return {...base,label:NN[base.rootPc]+suffix};
-}
+          <!-- Збільшений логотип F.Worship без рамки -->
+          <div class="pt-3 pb-1 flex justify-center">
+            <a href="https://andriitab.github.io/fworship/" target="_blank" rel="noopener noreferrer"
+               class="block w-[68%] max-w-[260px] text-center group">
+              <img src="logo-fworship.png" alt="F.Worship" class="w-full h-auto object-contain filter brightness-95 group-hover:brightness-105 transition-all" />
+            </a>
+          </div>
+        </div>
 
-function isModAllowedForInfo(mod,info){
-  const scale=(MODES[S.mode]||MODES.maj).map(s=>(S.key+s)%12);
-  const root=info.rootPc;
-  if(mod==='sus2') return scale.includes((root+2)%12);
-  if(mod==='sus4') return scale.includes((root+5)%12);
-  if(mod==='maj7') return info.qual==='maj' && scale.includes((root+11)%12);
-  if(mod==='7'){
-    if(info.qual==='maj') return scale.includes((root+10)%12) || scale.includes((root+11)%12);
-    return scale.includes((root+10)%12);
-  }
-  if(mod==='9') return scale.includes((root+14)%12);
-  if(mod==='11') return scale.includes((root+17)%12);
-  return true;
-}
+        <!-- WEB AUDIO & BROWSER TOOLS BLOCK -->
+        <section class="pt-5 sm:pt-6" aria-label="Web Audio and browser tools">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h2 data-i18n="toolsTitle" class="font-mono-tech text-xs sm:text-sm tracking-[0.2em] uppercase text-white font-semibold">
+              WEB TOOLS // AUDIO
+            </h2>
+            <span data-i18n="toolsStatus" class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-zinc-500">
+              BROWSER APPS
+            </span>
+          </div>
 
-function getEffectiveModForInfo(mod,info){
-  if(!mod || !isModAllowedForInfo(mod,info)) return null;
-  return mod;
-}
+          <p id="toolsIntro" class="text-xs sm:text-sm text-zinc-300 leading-relaxed mb-4"></p>
 
-function setStatus(msg){const el=$('#statusMsg');if(el) el.textContent=msg||'';}
+          <div class="space-y-3">
+            <!-- Aurora Pad -->
+            <a href="https://andriitab.github.io/aurorapad/" target="_blank" rel="noopener noreferrer"
+               class="tool-card tool-card-aurora block p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="pad-wordmark">Aurora <span class="aurora-accent">Pad</span></span>
+                <span class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-sky-300/90">[ OPEN ]</span>
+              </div>
+              <p id="auroraDesc" class="text-xs text-zinc-300 leading-relaxed"></p>
+            </a>
 
-function isPadLive(){
-  return Boolean(running && S.padEnabled);
-}
+            <!-- Living Pad -->
+            <a href="https://andriitab.github.io/livingpad/" target="_blank" rel="noopener noreferrer"
+               class="tool-card tool-card-living block p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="pad-wordmark">Living <span class="pad-accent">Pad</span></span>
+                <span class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-lime-300/90">[ OPEN ]</span>
+              </div>
+              <p id="livingDesc" class="text-xs text-zinc-300 leading-relaxed"></p>
+            </a>
 
-function updatePatternButtons(){
-  const D=T[lang];
-  const cp=$('#centerPadBtn');
-  if(cp){
-    const activePad=isPadLive();
-    cp.setAttribute('aria-pressed',activePad);
-    cp.textContent=activePad?D.stopBtn:D.startBtn;
-  }
-}
+            <!-- Harmony Pad -->
+            <a href="https://andriitab.github.io/harmonypad/" target="_blank" rel="noopener noreferrer"
+               class="tool-card tool-card-harmony block p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="pad-wordmark">Harmony <span class="harmony-accent">Pad</span></span>
+                <span class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-teal-300/90">[ OPEN ]</span>
+              </div>
+              <p id="harmonyDesc" class="text-xs text-zinc-300 leading-relaxed"></p>
+            </a>
 
-function apply(){
-  const D=T[lang];
-  document.documentElement.lang=lang;
-  document.querySelectorAll('[data-t]').forEach(e=>{e.innerHTML=D[e.dataset.t];});
-  updatePatternButtons();
-  $('#story').innerHTML=D.story;$('#aboutSeo').innerHTML=D.aboutSeo;$('#freeText').innerHTML=D.freeText;
-  $('#cardLbl').textContent=D.cardLbl;
-  if(!$('#copyCard').dataset.done) $('#copyCard').textContent=D.copy;
-  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
-  renderWheelUI();
-  UPD.forEach(f=>f());
-}
+            <!-- Шаблон для наступних веб-інструментів -->
+            <div class="tool-card p-3.5 border-dashed opacity-75">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span data-i18n="upcomingLabel" class="font-mono-tech text-[11px] tracking-[0.18em] uppercase text-zinc-400">
+                  NEXT INSTRUMENTS // IN PROGRESS
+                </span>
+                <span class="font-mono-tech text-[10px] tracking-[0.16em] uppercase text-zinc-500">QUEUE</span>
+              </div>
+              <p id="upcomingDesc" class="text-xs text-zinc-400 leading-relaxed"></p>
+            </div>
+          </div>
+        </section>
 
-function buildQrSvg(text){
-  const size=25,M=Array.from({length:size},()=>Array(size).fill(null)),res=Array.from({length:size},()=>Array(size).fill(false));
-  function finder(r0,c0){for(let r=-1;r<=7;r++) for(let c=-1;c<=7;c++){const rr=r0+r,cc=c0+c;if(rr<0||rr>=size||cc<0||cc>=size) continue;M[rr][cc]=r>=0&&r<=6&&c>=0&&c<=6&&(r===0||r===6||c===0||c<=6&&c===6||(r>=2&&r<=4&&c>=2&&c<=4));res[rr][cc]=true;}}
-  finder(0,0);finder(0,size-7);finder(size-7,0);
-  for(let i=8;i<size-8;i++){M[6][i]=i%2===0;res[6][i]=true;M[i][6]=i%2===0;res[i][6]=true;}
-  for(let r=16;r<=20;r++) for(let c=16;c<=20;c++){const dr=Math.abs(r-18),dc=Math.abs(c-18);M[r][c]=dr===2||dc===2||(dr===0&&dc===0);res[r][c]=true;}
-  M[size-8][8]=true;res[size-8][8]=true;
-  for(let i=0;i<9;i++){if(i!==6){res[8][i]=true;res[i][8]=true;}}
-  for(let i=0;i<8;i++){res[8][size-1-i]=true;res[size-1-i][8]=true;}
-  const bytes=new TextEncoder().encode(text),bits=[];
-  const pushBits=(v,n)=>{for(let i=n-1;i>=0;i--) bits.push((v>>i)&1);};
-  pushBits(4,4);pushBits(bytes.length,8);for(const b of bytes) pushBits(b,8);
-  while(bits.length<352&&bits.length%8!==0) bits.push(0);
-  const padBytes=[0xEC,0x11];let pi=0;while(bits.length<352){pushBits(padBytes[pi%2],8);pi++;}
-  const gfExp=new Uint8Array(512),gfLog=new Uint8Array(256);let x=1;
-  for(let i=0;i<255;i++){gfExp[i]=x;gfLog[x]=i;x<<=1;if(x&0x100) x^=0x11D;}
-  for(let i=255;i<512;i++) gfExp[i]=gfExp[i-255];
-  const gfMul=(a,b)=>(a&&b)?gfExp[(gfLog[a]+gfLog[b])%255]:0;
-  function rsEncode(data,ecLen){
-    let poly=[1];
-    for(let i=0;i<ecLen;i++){const next=new Array(poly.length+1).fill(0),f=gfExp[i];for(let j=0;j<poly.length;j++){next[j]^=poly[j];next[j+1]^=gfMul(poly[j],f);}poly=next;}
-    const msg=data.concat(new Array(ecLen).fill(0));
-    for(let i=0;i<data.length;i++){const coef=msg[i];if(coef!==0) for(let j=0;j<poly.length;j++) msg[i+j]^=gfMul(poly[j],coef);}
-    return msg.slice(data.length);
-  }
-  const dBytes=[];for(let i=0;i<352;i+=8){let v=0;for(let j=0;j<8;j++) v=(v<<1)|bits[i+j];dBytes.push(v);}
-  const ecBytes=rsEncode(dBytes,10),stream=[];
-  for(const b of dBytes) for(let j=7;j>=0;j--) stream.push((b>>j)&1);
-  for(const b of ecBytes) for(let j=7;j>=0;j--) stream.push((b>>j)&1);
-  let idx=0,up=true;
-  for(let c=size-1;c>0;c-=2){
-    if(c===6) c--;
-    for(let k=0;k<size;k++){
-      const r=up?(size-1-k):k;
-      for(let dc=0;dc<2;dc++){const cc=c-dc;if(!res[r][cc]){const bit=stream[idx++]||0;M[r][cc]=((bit^(((r+cc)%2===0)?1:0))===1);}}
-    }
-    up=!up;
-  }
-  const fmtBits=[1,1,1,0,1,1,1,1,1,0,0,0,1,0,0];
-  const p1=[[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
-  const p2=[[24,8],[23,8],[22,8],[21,8],[20,8],[19,8],[18,8],[8,17],[8,18],[8,19],[8,20],[8,21],[8,22],[8,23],[8,24]];
-  for(let i=0;i<15;i++){const v=fmtBits[i]===1;M[p1[i][0]][p1[i][1]]=v;M[p2[i][0]][p2[i][1]]=v;}
-  let rects='';for(let r=0;r<size;r++) for(let c=0;c<size;c++) if(M[r][c]) rects+=`<rect x="${c}" y="${r}" width="1" height="1"/>`;
-  return `<svg viewBox="-1 -1 ${size+2} ${size+2}" shape-rendering="crispEdges" role="img" aria-label="QR code">${rects}</svg>`;
-}
+      </div>
 
-let ctx,bus,revBus,dlyBus,mst,wet,dry,comp,gS,gM,airFilt,warmFilt,voiceDistLp,padChWetNode,nzBuf,satCurve,tk,hbTimer,closeTm,running=false;
-let L={},active=null,warmGroup=null,W={},ev={},up={},morphTimers=new Set();
-let warmBusyUntil=0,cometBusyUntil=0,glassBusyUntil=0,starsBusyUntil=0,nextWarmAt=0,nextIceCrackAt=0,nextRadioAt=0,nextIceDustAt=0;
-let stopPrevVoice=null,isMorphing=false;
-const snd={key:0,mode:'maj'};
+    </div>
+  </main>
 
-const rnd=(a,b)=>a+Math.random()*(b-a);
-const mf=m=>440*2**((m-69)/12);
-const curModeArr=()=>MODES[S.mode]||MODES.maj;
-const curModeLen=()=>curModeArr().length;
-const off=i=>{const arr=curModeArr(),len=arr.length;return arr[((i%len)+len)%len]+12*Math.floor(i/len);};
-const tn=()=>S.key+12*Math.round((60-S.key)/12);
+  <!-- FOOTER -->
+  <footer class="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-3 pb-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-zinc-500 font-mono-tech text-[11px] tracking-[0.2em] uppercase">
+    <span>VINEYARD UKRAINE</span>
+    <span data-i18n="copyright">© 2026 ANDRII TABOROV</span>
+  </footer>
 
-function clearMorphTimers(){morphTimers.forEach(id=>clearTimeout(id));morphTimers.clear();isMorphing=false;}
-function scheduleMorph(fn,ms){const id=setTimeout(()=>{morphTimers.delete(id);if(running&&ctx) fn();},ms);morphTimers.add(id);return id;}
+  <script>
+    const JAR_URL = 'https://send.monobank.ua/jar/5ghiM5J4jj';
+    const JAR_CARD = '4874100035800385';
 
-function getNoise(){
-  if(!nzBuf||nzBuf.sampleRate!==ctx.sampleRate){
-    const len=ctx.sampleRate*3;nzBuf=ctx.createBuffer(1,len,ctx.sampleRate);
-    const d=nzBuf.getChannelData(0);for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
-  }
-  return nzBuf;
-}
-
-function getTapeCurve(){
-  if(!satCurve){
-    const n=256;satCurve=new Float32Array(n);
-    for(let i=0;i<n;i++){const x=i*2/(n-1)-1;satCurve[i]=Math.tanh(x*1.8)/Math.tanh(1.8);}
-  }
-  return satCurve;
-}
-
-function mkDriveCurve(amt){
-  const n=128,curve=new Float32Array(n),k=1+amt*6;
-  for(let i=0;i<n;i++){const x=i*2/(n-1)-1;curve[i]=Math.tanh(k*x)/Math.tanh(k);}
-  return curve;
-}
-
-function wave(fn,n){
-  const re=new Float32Array(n+1),im=new Float32Array(n+1);
-  for(let k=1;k<=n;k++) im[k]=fn(k);
-  return ctx.createPeriodicWave(re,im);
-}
-
-const vow=F=>k=>{const f=k*300;let a=.022;for(const [c,g] of F) a+=g*Math.exp(-(((f-c)/245)**2));return a/k**.68;};
-
-function createReverb36(inputNode,outputGainNode,t0){
-  const len=Math.floor(ctx.sampleRate*3.1);
-  const irBuf=ctx.createBuffer(2,len,ctx.sampleRate);
-  for(let ch=0;ch<2;ch++){
-    const d=irBuf.getChannelData(ch);
-    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.0);
-  }
-  const conv=ctx.createConvolver();conv.buffer=irBuf;
-  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(2350,t0);
-  const g=ctx.createGain();g.gain.setValueAtTime(0.72,t0);
-  inputNode.connect(conv);conv.connect(lp);lp.connect(g);g.connect(outputGainNode);
-}
-
-function createSoftWideDelay(inputNode,outputGainNode,t0){
-  const splitter=ctx.createChannelSplitter(2);
-  const merger=ctx.createChannelMerger(2);
-  const dL=ctx.createDelay(1.5),dR=ctx.createDelay(1.5);
-  dL.delayTime.setValueAtTime(0.48,t0);
-  dR.delayTime.setValueAtTime(0.71,t0);
-  const fbL=ctx.createGain(),fbR=ctx.createGain();
-  fbL.gain.setValueAtTime(0.30,t0);
-  fbR.gain.setValueAtTime(0.34,t0);
-  const lpL=ctx.createBiquadFilter(),lpR=ctx.createBiquadFilter();
-  lpL.type='lowpass';lpL.frequency.setValueAtTime(1600,t0);
-  lpR.type='lowpass';lpR.frequency.setValueAtTime(1500,t0);
-  const wetG=ctx.createGain();
-  wetG.gain.setValueAtTime(0.16,t0);
-  inputNode.connect(splitter);
-  splitter.connect(dL,0);
-  splitter.connect(dR,1);
-  dL.connect(lpL);lpL.connect(fbL);fbL.connect(dR);
-  dR.connect(lpR);lpR.connect(fbR);fbR.connect(dL);
-  lpL.connect(merger,0,0);
-  lpR.connect(merger,0,1);
-  merger.connect(wetG);
-  wetG.connect(outputGainNode);
-}
-
-function ensureAudioGraph(){
-  if(ctx && L.sub) return true;
-  if(ctx){
-    try{ctx.close().catch(()=>{});}catch(e){}
-    ctx=null;
-  }
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC){setStatus(T[lang].audioErr);return false;}
-  try{
-    try{ctx=new AC({latencyHint:'playback'});}catch(x){ctx=new AC();}
-    const t0=ctx.currentTime;
-    W={
-      a:wave(vow([[920,1],[2150,.52],[2900,.14]]),32),
-      o:wave(vow([[640,1],[1180,.46],[2450,.10]]),32)
+    const I18N = {
+      en: {
+        htmlLang: 'en',
+        pageTitle: 'ANDRII TABOROV — VINEYARD UKRAINE',
+        brandName: 'ANDRII TABOROV',
+        roleTitle: 'MUSICIAN, MINISTER',
+        bioPara1: 'Andrii is a seasoned practitioner whose work spans playing in music bands, setting up live sound gear, working at SAT Records studio, arranging, and recording music projects. He is an experienced guitarist and bassist, plays other traditional and ethnic instruments in worship, mentors beginner musicians, and oversees technical potential and sound design on stage. He also brings broad hands-on technical skills—from electronics to instrument and craft renovations.',
+        bioPara2: 'His creative life is closely tied to Christian ministry. Ordained to the diaconate, celebrating sacraments, preaching the Word, and working with children, he serves in Velykyi Bereznyi and Uzhhorod. Andrii is the artistic leader of the worship band <strong class="text-white">F.Worship</strong>, a team creating modern Christian music and gathering people around shared worship <a href="https://www.instagram.com/family_of_christ_church/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-white">at <strong class="text-white">Family of Christ Church, Uzhhorod</strong></a> (Vineyard).',
+        toolsTitle: 'WEB TOOLS // AUDIO',
+        toolsStatus: 'BROWSER APPS',
+        toolsIntro: 'A focused collection of lightweight browser-based instruments and utilities built for live rehearsal, stage accompaniment, and everyday music workflows.',
+        auroraDesc: 'Northern ambient synthesizer in the browser with keys, modes, layer sliders, Sky Shift, and the Horizon control—designed to leave space for acoustic guitar and piano.',
+        livingDesc: 'Generative live ambient backdrop with shifting harmonic layers and bright accents shaped for worship and rehearsal rooms.',
+        harmonyDesc: 'Low-GPU browser generative harmonic ambient pad for live performance with chord wheels, next-step modifiers (sus2, sus4, maj7, 7, 9, 11), multi-voice mix, Space, Horizon, and offline PWA support.',
+        upcomingLabel: 'MORE WEB TOOLS // PLANNED',
+        upcomingDesc: 'Additional browser instruments and rehearsal utilities will be added here as they ship.',
+        monoDesc: 'You can support project development via the QR code, card number, or jar link.',
+        cardLabel: 'CARD:',
+        copyBtn: 'COPY',
+        copiedBtn: 'COPIED',
+        monoCta: '[ OPEN JAR ]',
+        copyright: '© 2026 ANDRII TABOROV',
+        portrait01: 'PORTRAIT // 01',
+        stage02: 'STAGE // BASS // 02',
+        btnStage: '[ STAGE / BASS ]',
+        btnPortrait: '[ PORTRAIT ]',
+        awaitingFile: '[ AWAITING FILE ]',
+        imgAlt: 'Andrii Taborov'
+      },
+      uk: {
+        htmlLang: 'uk',
+        pageTitle: 'АНДРІЙ ТАБОРОВ — VINEYARD UKRAINE',
+        brandName: 'АНДРІЙ ТАБОРОВ',
+        roleTitle: 'МУЗИКАНТ, СЛУЖИТЕЛЬ',
+        bioPara1: 'Андрій — фахівець із багатим досвідом, чия діяльність охоплює участь в музичних гуртах, налаштування концертного обладнання, роботи в студії звукозапису SAT Records, аранжування та запису музичних проектів. Він є досвідченим гітаристом та басистом, грає на інших традиційних та етнічних інструментах в прославленні, займається з музикантами-початківцями, керує використанням технічного потенціалу та саунддизайну на сцені. Окрім цього, Андрій володіє технічними навичками універсального спрямування — від роботи з електронікою до реновацій музінструментів та інших виробів.',
+        bioPara2: 'Його творче життя тісно пов\'язане з християнським служінням. Оскільки він є рукопокладеним на дияконство, звершення таїнств, проповідь Слова та роботу з дітьми, він продовжує це служіння в містах Великий Березний та Ужгород. Андрій є художнім керівником гурту прославлення <strong class="text-white">F.Worship</strong> — команди, що створює сучасну християнську музику, об\'єднуючи людей навколо спільного поклоніння <a href="https://www.instagram.com/family_of_christ_church/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-white">у церкві <strong class="text-white">Сім\'я Христа м.Ужгород</strong></a> (Виноградник).',
+        toolsTitle: 'ВЕБІНСТРУМЕНТИ // АУДІО',
+        toolsStatus: 'БРАУЗЕРНІ ДОДАТКИ',
+        toolsIntro: 'Окремий блок легких браузерних інструментів та утиліт для репетицій, живої гри та музичної роботи без зайвого ускладнення.',
+        auroraDesc: 'Генератор північного ембієнту в браузері з вибором тональностей і ладів, балансом шарів, Sky Shift та регулятором Horizon — залишає простір для гітари й фортепіано.',
+        livingDesc: 'Попередній живий генеративний фон із рухомими гармонійними шарами та акцентами для репетицій і поклоніння.',
+        harmonyDesc: 'Браузерний генеративний гармонічний ембієнт-пад для живого виконання з низьким навантаженням на GPU: коло акордів, модифікатори наступного кроку (sus2, sus4, maj7, 7, 9, 11), голоси, Простір, Горизонт та офлайн-режим.',
+        upcomingLabel: 'НАСТУПНІ ІНСТРУМЕНТИ // В ПЛАНАХ',
+        upcomingDesc: 'Сюди додаватимуться нові браузерні інструменти та репетиційні утиліти в міру готовності.',
+        monoDesc: 'Підтримати розвиток проєктів та ініціатив можна за допомогою QR-коду, картки або посилання на Банку.',
+        cardLabel: 'КАРТКА:',
+        copyBtn: 'КОПІЮВАТИ',
+        copiedBtn: 'СКОПІЙОВАНО',
+        monoCta: '[ ПОПОВНИТИ БАНКУ ]',
+        copyright: '© 2026 АНДРІЙ ТАБОРОВ',
+        portrait01: 'ПОРТРЕТ // 01',
+        stage02: 'СЦЕНА // БАС // 02',
+        btnStage: '[ СЦЕНА / БАС ]',
+        btnPortrait: '[ ПОРТРЕТ ]',
+        awaitingFile: '[ ОЧІКУЄ ФАЙЛ ]',
+        imgAlt: 'Андрій Таборов'
+      }
     };
-    const dyn=ctx.createDynamicsCompressor();
-    dyn.threshold.value=-16;dyn.knee.value=18;dyn.ratio.value=3.0;dyn.attack.value=.025;dyn.release.value=.35;
-    mst=ctx.createGain();mst.gain.setValueAtTime(S.masterGain,t0);
-    bus=ctx.createGain();revBus=ctx.createGain();dlyBus=ctx.createGain();
-    dry=ctx.createGain();wet=ctx.createGain();comp=ctx.createGain();
-    bus.connect(dry);bus.connect(revBus);bus.connect(dlyBus);
-    createReverb36(revBus,wet,t0);
-    createSoftWideDelay(dlyBus,wet,t0);
-    dry.connect(dyn);wet.connect(dyn);dyn.connect(comp);
-    gS=ctx.createGain();gM=ctx.createGain();
-    const sp=ctx.createChannelSplitter(2),mg=ctx.createChannelMerger(2);
-    const ml=ctx.createGain(),mr=ctx.createGain();
-    ml.gain.value=.5;mr.gain.value=.5;
-    comp.connect(gS);gS.connect(mst);
-    comp.connect(sp);sp.connect(ml,0);sp.connect(mr,1);
-    ml.connect(mg,0,0);ml.connect(mg,0,1);mr.connect(mg,0,0);mr.connect(mg,0,1);
-    mg.connect(gM);gM.connect(mst);mst.connect(ctx.destination);
-    setSpace();
 
-    const revSendAmt={sub:0.35,warm:0.95,glass:0.85,comet:1.9,stars:1.15,air:0.5};
-    L={};
-    for(const k in REF){
-      if(k==='space') continue;
-      const o=ctx.createGain(),br=ctx.createGain(),dryS=ctx.createGain(),revS=ctx.createGain(),dlyS=ctx.createGain();
-      if(k==='air'){o.gain.setValueAtTime(0,t0);o.gain.linearRampToValueAtTime(effectiveLayerGain(k),t0+4.5);}
-      else{o.gain.value=effectiveLayerGain(k);}
-      br.gain.value=1;
-      dryS.gain.value=effectiveDryGain(k);
-      revS.gain.value=revSendAmt[k]??0.7;
-      dlyS.gain.value=effectiveDlyGain(k);
-      br.connect(o);
-      o.connect(dryS);dryS.connect(bus);
-      o.connect(revS);revS.connect(revBus);
-      o.connect(dlyS);dlyS.connect(dlyBus);
-      L[k]={o,br,dryS,revS,dlyS};
+    function buildQrSvg(text) {
+      const size = 25;
+      const M = Array.from({ length: size }, () => Array(size).fill(null));
+      const res = Array.from({ length: size }, () => Array(size).fill(false));
+
+      function finder(r0, c0) {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r, cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            M[rr][cc] = inBox && (border || inner);
+            res[rr][cc] = true;
+          }
+        }
+      }
+
+      finder(0, 0);
+      finder(0, size - 7);
+      finder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        M[6][i] = i % 2 === 0;
+        res[6][i] = true;
+        M[i][6] = i % 2 === 0;
+        res[i][6] = true;
+      }
+
+      for (let r = 16; r <= 20; r++) {
+        for (let c = 16; c <= 20; c++) {
+          const dr = Math.abs(r - 18), dc = Math.abs(c - 18);
+          M[r][c] = dr === 2 || dc === 2 || (dr === 0 && dc === 0);
+          res[r][c] = true;
+        }
+      }
+
+      M[size - 8][8] = true;
+      res[size - 8][8] = true;
+      for (let i = 0; i < 9; i++) {
+        if (i !== 6) {
+          res[8][i] = true;
+          res[i][8] = true;
+        }
+      }
+      for (let i = 0; i < 8; i++) {
+        res[8][size - 1 - i] = true;
+        res[size - 1 - i][8] = true;
+      }
+
+      const bytes = new TextEncoder().encode(text);
+      const bits = [];
+      const pushBits = (v, n) => {
+        for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1);
+      };
+      pushBits(4, 4);
+      pushBits(bytes.length, 8);
+      for (const b of bytes) pushBits(b, 8);
+      while (bits.length < 352 && bits.length % 8 !== 0) bits.push(0);
+      const padBytes = [0xEC, 0x11];
+      let pi = 0;
+      while (bits.length < 352) {
+        pushBits(padBytes[pi % 2], 8);
+        pi++;
+      }
+
+      const gfExp = new Uint8Array(512), gfLog = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        gfExp[i] = x;
+        gfLog[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11D;
+      }
+      for (let i = 255; i < 512; i++) gfExp[i] = gfExp[i - 255];
+      const gfMul = (a, b) => (a && b) ? gfExp[(gfLog[a] + gfLog[b]) % 255] : 0;
+
+      function rsEncode(data, ecLen) {
+        let poly = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          const f = gfExp[i];
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], f);
+          }
+          poly = next;
+        }
+        const msg = data.concat(new Array(ecLen).fill(0));
+        for (let i = 0; i < data.length; i++) {
+          const coef = msg[i];
+          if (coef !== 0) {
+            for (let j = 0; j < poly.length; j++) msg[i + j] ^= gfMul(poly[j], coef);
+          }
+        }
+        return msg.slice(data.length);
+      }
+
+      const dBytes = [];
+      for (let i = 0; i < 352; i += 8) {
+        let v = 0;
+        for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+        dBytes.push(v);
+      }
+      const ecBytes = rsEncode(dBytes, 10);
+      const stream = [];
+      for (const b of dBytes) for (let j = 7; j >= 0; j--) stream.push((b >> j) & 1);
+      for (const b of ecBytes) for (let j = 7; j >= 0; j--) stream.push((b >> j) & 1);
+
+      let idx = 0, up = true;
+      for (let c = size - 1; c > 0; c -= 2) {
+        if (c === 6) c--;
+        for (let k = 0; k < size; k++) {
+          const r = up ? (size - 1 - k) : k;
+          for (let dc = 0; dc < 2; dc++) {
+            const cc = c - dc;
+            if (!res[r][cc]) {
+              const bit = stream[idx++] || 0;
+              const mask = ((r + cc) % 2 === 0) ? 1 : 0;
+              M[r][cc] = (bit ^ mask) === 1;
+            }
+          }
+        }
+        up = !up;
+      }
+
+      const fmtBits = [1,1,1,0,1,1,1,1,1,0,0,0,1,0,0];
+      const p1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+      const p2 = [[24,8],[23,8],[22,8],[21,8],[20,8],[19,8],[18,8],[8,17],[8,18],[8,19],[8,20],[8,21],[8,22],[8,23],[8,24]];
+      for (let i = 0; i < 15; i++) {
+        const v = fmtBits[i] === 1;
+        M[p1[i][0]][p1[i][1]] = v;
+        M[p2[i][0]][p2[i][1]] = v;
+      }
+
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (M[r][c]) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#000"/>`;
+        }
+      }
+      return `<svg viewBox="-1 -1 ${size + 2} ${size + 2}" shape-rendering="crispEdges" role="img" aria-label="QR code">${rects}</svg>`;
     }
 
-    warmFilt=ctx.createBiquadFilter();warmFilt.type='lowpass';warmFilt.frequency.value=PAD_CFG.cutoffHz;warmFilt.Q.value=PAD_CFG.resonance;
-    const padDrive=ctx.createWaveShaper();padDrive.curve=mkDriveCurve(PAD_CFG.warmth);
-    const padChDry=ctx.createGain(),padChWet=ctx.createGain();
-    padChDry.gain.value=1-PAD_CFG.chorus*.25;padChWet.gain.value=PAD_CFG.chorus*.66;padChWetNode=padChWet;
-    const chDlyL=ctx.createDelay(.05),chDlyR=ctx.createDelay(.05);chDlyL.delayTime.value=.017;chDlyR.delayTime.value=.023;
-    const chPanL=ctx.createStereoPanner(),chPanR=ctx.createStereoPanner();chPanL.pan.value=-.88;chPanR.pan.value=.88;
-    const chLfo=ctx.createOscillator(),chDepthL=ctx.createGain(),chDepthR=ctx.createGain();
-    chLfo.frequency.value=.42;chDepthL.gain.value=.0052;chDepthR.gain.value=-.0052;
-    chLfo.connect(chDepthL);chDepthL.connect(chDlyL.delayTime);chLfo.connect(chDepthR);chDepthR.connect(chDlyR.delayTime);chLfo.start(t0);
-    const chWaveLfo=ctx.createOscillator(),chWaveGain=ctx.createGain();
-    chWaveLfo.type='sine';chWaveLfo.frequency.value=.11;chWaveGain.gain.value=.065;
-    chWaveLfo.connect(chWaveGain);chWaveGain.connect(padChWet.gain);chWaveLfo.start(t0);
-    const padLowCut=ctx.createBiquadFilter();padLowCut.type='highpass';padLowCut.frequency.value=135;padLowCut.Q.value=.65;
-    const padOut=ctx.createGain();
-    warmFilt.connect(padDrive);padDrive.connect(padChDry);padChDry.connect(padOut);
-    padDrive.connect(chDlyL);chDlyL.connect(chPanL);chPanL.connect(padChWet);
-    padDrive.connect(chDlyR);chDlyR.connect(chPanR);chPanR.connect(padChWet);
-    padChWet.connect(padOut);padOut.connect(padLowCut);padLowCut.connect(L.warm.br);
-    const padLfo=ctx.createOscillator(),padLfoGain=ctx.createGain();
-    padLfo.type='sine';padLfo.frequency.value=PAD_CFG.lfoRate;padLfoGain.gain.value=PAD_CFG.cutoffHz*.55*PAD_CFG.lfoDepth;
-    padLfo.connect(padLfoGain);padLfoGain.connect(warmFilt.frequency);padLfo.start(t0);
+    function detectDefaultLang() {
+      try {
+        const saved = localStorage.getItem('lang');
+        if (saved === 'en' || saved === 'uk') return saved;
+      } catch (e) {}
 
-    const ns=ctx.createBufferSource();ns.buffer=getNoise();ns.loop=true;
-    const f1=ctx.createBiquadFilter();f1.type='bandpass';f1.frequency.value=1350;f1.Q.value=.7;
-    const lfoAir=ctx.createOscillator(),lfoAirG=ctx.createGain();
-    lfoAir.frequency.value=.045;lfoAirG.gain.value=650;lfoAir.connect(lfoAirG);lfoAirG.connect(f1.frequency);lfoAir.start(t0);
-    airFilt=ctx.createBiquadFilter();airFilt.type='bandpass';airFilt.Q.value=26;airFilt.frequency.value=mf(60+getActiveChordInfo().rootPc);
-    const gAir1=ctx.createGain();gAir1.gain.value=.28;const gAir2=ctx.createGain();gAir2.gain.value=.72;
-    ns.connect(f1);f1.connect(gAir1);gAir1.connect(L.air.br);
-    ns.connect(airFilt);airFilt.connect(gAir2);gAir2.connect(L.air.br);
-    ns.start(t0);
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        const uaZones = ['Europe/Kyiv', 'Europe/Uzhgorod', 'Europe/Zaporozhye', 'Europe/Simferopol'];
+        if (uaZones.includes(tz)) return 'uk';
+      } catch (e) {}
 
-    clearInterval(tk);
-    tk=setInterval(tick,750);
-    clearInterval(hbTimer);
-    hbTimer=setInterval(()=>{if(isPadLive()&&ctx&&ctx.state!=='running') ctx.resume().catch(()=>{});},3000);
+      return 'en';
+    }
 
-    return true;
-  }catch(err){
-    setStatus(T[lang].audioErr);
-    return false;
-  }
-}
+    let currentLang = detectDefaultLang();
+    let isStageMode = false;
 
-const BASE_DRY_SEND={sub:1.0,warm:1.0,glass:1.0,comet:0.35,stars:1.0,air:1.0};
-const BASE_DLY_SEND={sub:0.15,warm:0.45,glass:0.55,comet:0.7,stars:0.5,air:0.2};
+    function setLang(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      try {
+        localStorage.setItem('lang', lang);
+      } catch (e) {}
+      renderLang();
+    }
 
-function effectiveLayerGain(k){
-  const base=S.vol[k]||0;
-  if(!S.padEnabled && (k==='sub'||k==='warm'||k==='glass'||k==='comet'||k==='stars'||k==='air')) return 0;
-  return base;
-}
-function effectiveDryGain(k){
-  const baseDry=BASE_DRY_SEND[k]??1.0;
-  if(k==='air' || k==='stars') return baseDry;
-  return baseDry*(S.horizon*S.horizon);
-}
-function effectiveDlyGain(k){
-  const baseDly=BASE_DLY_SEND[k]??0.35;
-  return baseDly*(0.2+0.8*S.horizon);
-}
+    function renderLang() {
+      const d = I18N[currentLang];
+      document.documentElement.lang = d.htmlLang;
+      document.title = d.pageTitle;
 
-function syncHorizonAndSpace(mult){
-  const t=ctx?ctx.currentTime:0,tau=mult||.12;
-  if(ctx){
-    for(const k in L){
-      if(L[k]){
-        if(L[k].o) L[k].o.gain.setTargetAtTime(effectiveLayerGain(k),t,tau);
-        if(L[k].dryS) L[k].dryS.gain.setTargetAtTime(effectiveDryGain(k),t,tau);
-        if(L[k].dlyS) L[k].dlyS.gain.setTargetAtTime(effectiveDlyGain(k),t,tau);
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (d[key] !== undefined) el.textContent = d[key];
+      });
+
+      document.getElementById('bioPara1').innerHTML = d.bioPara1;
+      document.getElementById('bioPara2').innerHTML = d.bioPara2;
+      document.getElementById('toolsIntro').textContent = d.toolsIntro;
+      document.getElementById('auroraDesc').textContent = d.auroraDesc;
+      document.getElementById('livingDesc').textContent = d.livingDesc;
+      document.getElementById('harmonyDesc').textContent = d.harmonyDesc;
+      document.getElementById('upcomingDesc').textContent = d.upcomingDesc;
+      document.getElementById('monoDesc').textContent = d.monoDesc;
+      document.getElementById('mainPhoto').alt = d.imgAlt;
+
+      const copyBtn = document.getElementById('copyCardBtn');
+      if (copyBtn && !copyBtn.dataset.copied) {
+        copyBtn.textContent = d.copyBtn;
+      }
+
+      document.getElementById('langEn').setAttribute('aria-pressed', currentLang === 'en');
+      document.getElementById('langUk').setAttribute('aria-pressed', currentLang === 'uk');
+
+      const label = document.getElementById('photoLabel');
+      const btn = document.getElementById('togglePhotoBtn');
+      if (isStageMode) {
+        label.textContent = d.stage02;
+        btn.textContent = d.btnPortrait;
+      } else {
+        label.textContent = d.portrait01;
+        btn.textContent = d.btnStage;
       }
     }
-  }
-  if(voiceDistLp&&ctx) voiceDistLp.frequency.setTargetAtTime(1150+800*S.horizon,t,tau);
-  setSpace(mult);
-  UPD.forEach(f=>f());
-}
 
-function chordIntervalsForInfo(ch){
-  const mod=S.chordMod;
-  const base=ch.qual==='min'?[0,3,7]:[0,4,7];
-  if(mod==='sus2') return S.modVariant%2===1?[0,2,7,14]:[0,2,7];
-  if(mod==='sus4') return S.modVariant%2===1?[0,5,7,12]:[0,5,7];
-  if(mod==='maj7') return S.modVariant%2===1?[...base,11,14]:[...base,11];
-  if(mod==='7'){
-    const scale=(MODES[S.mode]||MODES.maj).map(s=>(S.key+s)%12);
-    const hasMaj7=scale.includes((ch.rootPc+11)%12);
-    const seventh=(ch.qual==='maj' && hasMaj7 && !scale.includes((ch.rootPc+10)%12))?11:10;
-    return S.modVariant%2===1?[...base,seventh,14]:[...base,seventh];
-  }
-  if(mod==='9') return S.modVariant%2===1?[...base,10,14,19]:[...base,10,14];
-  if(mod==='11') return S.modVariant%2===1?[...base,10,14,17,21]:[...base,10,14,17];
-  return base;
-}
-
-function pureChordMidiNotes(){
-  const ch=getActiveChordInfo();
-  let root=48+ch.rootPc;
-  if(root>59) root-=12;
-  return chordIntervalsForInfo(ch).map(iv=>root+iv);
-}
-
-function getWarmVoicingNotes(){
-  const ch=getActiveChordInfo();
-  let root=48+ch.rootPc;
-  if(root>59) root-=12;
-  const ivs=chordIntervalsForInfo(ch);
-  const notes=ivs.map(iv=>root+iv);
-  notes.push(root+12);
-  return notes;
-}
-
-function spawnTapeCore(fade){
-  if(!ctx||!L.sub||!L.sub.br) return null;
-  const t0=ctx.currentTime,notes=pureChordMidiNotes(),g=ctx.createGain();
-  const att=Math.max(0.45,Math.min(fade||1.4,1.8));
-  g.gain.setValueAtTime(0.0001,t0);
-  g.gain.linearRampToValueAtTime(0.32,t0+att*0.35);
-  g.gain.linearRampToValueAtTime(.56,t0+att);
-  const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=115;hp.Q.value=.6;
-  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1850;lp.Q.value=.7;
-  const shaper=ctx.createWaveShaper();shaper.curve=getTapeCurve();
-  hp.connect(lp);lp.connect(shaper);shaper.connect(g);g.connect(L.sub.br);
-  const wow=ctx.createGain();wow.gain.value=5.5;
-  const wowO=ctx.createOscillator();wowO.frequency.value=.32;wowO.connect(wow);wowO.start(t0);
-  const oscs=[wowO];
-
-  notes.forEach((m,nIdx)=>{
-    const fr=mf(m),dets=nIdx===0?[-4,4]:[-6,6];
-    dets.forEach((d,idx)=>{
-      const w=ctx.createGain();
-      w.gain.value=nIdx===0?.38:(idx===0?.24:.20);
-      w.connect(hp);
-      const o=ctx.createOscillator();
-      o.type=idx===0?'triangle':'sawtooth';
-      o.frequency.value=fr;
-      o.detune.value=d;
-      wow.connect(o.detune);
-      o.start(t0);
-      oscs.push(o);
-    });
-  });
-
-  let released=false;
-  return {
-    rel(r,holdOverlap){
-      if(released) return;released=true;
-      const c=ctx?ctx.currentTime:0,relDur=Math.max(.75,r||2.0),hold=Math.max(0,holdOverlap||0);
-      try{
-        const curVal=Math.max(0.0001,g.gain.value);
-        g.gain.cancelScheduledValues(c);
-        g.gain.setValueAtTime(curVal,c);
-        if(hold>0) g.gain.setValueAtTime(curVal,c+hold);
-        g.gain.exponentialRampToValueAtTime(0.0001,c+hold+relDur);
-      }catch(e){}
-      oscs.forEach(o=>{try{o.stop(c+hold+relDur+.15);}catch(e){}});
-      setTimeout(()=>{try{g.disconnect();shaper.disconnect();}catch(e){}},(hold+relDur+0.25)*1000);
-    }
-  };
-}
-
-function triggerLakeIceCrack(){
-  if(!ctx||!L.sub) return;
-  const t0=ctx.currentTime+.04,pan=ctx.createStereoPanner();pan.pan.value=rnd(-.62,.62);pan.connect(L.sub.br);
-  const chirpOsc=ctx.createOscillator(),chirpFilt=ctx.createBiquadFilter(),chirpGain=ctx.createGain();
-  const chirpDur=rnd(.28,.48);
-  chirpOsc.type='sine';chirpOsc.frequency.setValueAtTime(rnd(650,1120),t0);chirpOsc.frequency.exponentialRampToValueAtTime(rnd(92,145),t0+chirpDur);
-  chirpFilt.type='lowpass';chirpFilt.frequency.setValueAtTime(880,t0);chirpFilt.frequency.exponentialRampToValueAtTime(240,t0+chirpDur);chirpFilt.Q.value=1.5;
-  chirpGain.gain.setValueAtTime(0,t0);chirpGain.gain.linearRampToValueAtTime(.068,t0+.018);chirpGain.gain.exponentialRampToValueAtTime(.0005,t0+chirpDur+.08);
-  chirpOsc.connect(chirpFilt);chirpFilt.connect(chirpGain);chirpGain.connect(pan);chirpOsc.start(t0);chirpOsc.stop(t0+chirpDur+.12);
-  const thudT=t0+chirpDur*.55,thudOsc=ctx.createOscillator(),thudGain=ctx.createGain();
-  thudOsc.type='triangle';thudOsc.frequency.setValueAtTime(rnd(115,155),thudT);thudOsc.frequency.exponentialRampToValueAtTime(rnd(46,64),thudT+.42);
-  thudGain.gain.setValueAtTime(0,thudT);thudGain.gain.linearRampToValueAtTime(.13,thudT+.025);thudGain.gain.exponentialRampToValueAtTime(.0005,thudT+.55);
-  thudOsc.connect(thudGain);thudGain.connect(pan);thudOsc.start(thudT);thudOsc.stop(thudT+.6);
-  thudOsc.onended=()=>{try{pan.disconnect();}catch(e){}};
-}
-
-function triggerPolarRadioSweep(){
-  if(!ctx||!L.sub) return;
-  const t0=ctx.currentTime+.05,pan=ctx.createStereoPanner();pan.pan.value=rnd(-.72,.72);pan.connect(L.sub.br);
-  const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=rnd(1050,1850);bp.Q.value=5.0;bp.connect(pan);
-  const osc=ctx.createOscillator(),g=ctx.createGain(),dur=rnd(.55,1.1);
-  osc.type='sine';osc.frequency.setValueAtTime(rnd(950,1950),t0);osc.frequency.exponentialRampToValueAtTime(rnd(950,1950),t0+dur);
-  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.018,t0+dur*.35);g.gain.exponentialRampToValueAtTime(.0002,t0+dur);
-  osc.connect(g);g.connect(bp);osc.start(t0);osc.stop(t0+dur+.06);
-  osc.onended=()=>{try{bp.disconnect();pan.disconnect();}catch(e){}};
-}
-
-function spawnWarmChordBlock(notes,fade){
-  const t=ctx.currentTime;
-  const att=Math.max(0.5,fade||PAD_CFG.attack);
-  const rel=Math.max(1.8,fade||PAD_CFG.release);
-  const masterEnv=ctx.createGain();
-  masterEnv.gain.setValueAtTime(0.0001,t);
-  masterEnv.gain.linearRampToValueAtTime(0.34,t+att*0.36);
-  masterEnv.gain.linearRampToValueAtTime(0.56,t+att);
-  masterEnv.connect(warmFilt);
-
-  const oscs=[];
-  notes.forEach(m=>{
-    const f=mf(m);
-    const low=m<58;
-    const pk=(low?.28:.22);
-    const panPos=Math.max(-1,Math.min(1,low?(rnd(-.22,.22)*PAD_CFG.width):(rnd(-.75,.75)*PAD_CFG.width)));
-    const pn=ctx.createStereoPanner();
-    pn.pan.value=panPos;
-    const vGain=ctx.createGain();
-    vGain.gain.value=pk;
-    vGain.connect(pn);
-    pn.connect(masterEnv);
-
-    [-1.15,0,1.15].forEach((r,idx)=>{
-      const o=ctx.createOscillator();
-      const g=ctx.createGain();
-      o.type='sawtooth';
-      o.frequency.value=f;
-      o.detune.value=r*PAD_CFG.detuneCents;
-      g.gain.value=idx===1?.58:.42;
-      o.connect(g);
-      g.connect(vGain);
-      o.start(t);
-      oscs.push(o);
-    });
-
-    const subSaw=ctx.createOscillator();
-    const subGain=ctx.createGain();
-    subSaw.type='sawtooth';
-    subSaw.frequency.value=f*.5;
-    subGain.gain.value=PAD_CFG.subStack*.45;
-    subSaw.connect(subGain);
-    subGain.connect(vGain);
-    subSaw.start(t);
-    oscs.push(subSaw);
-  });
-
-  let released=false;
-  return {
-    rel(customRel,holdOverlap){
-      if(released) return;released=true;
-      const rDur=Math.max(0.8,customRel||rel),hold=Math.max(0,holdOverlap||0);
-      const c=ctx?ctx.currentTime:0;
-      try{
-        const curVal=Math.max(0.0001,masterEnv.gain.value);
-        masterEnv.gain.cancelScheduledValues(c);
-        masterEnv.gain.setValueAtTime(curVal,c);
-        if(hold>0) masterEnv.gain.setValueAtTime(curVal,c+hold);
-        masterEnv.gain.exponentialRampToValueAtTime(0.0001,c+hold+rDur);
-      }catch(e){}
-      oscs.forEach(o=>{try{o.stop(c+hold+rDur+.15);}catch(x){}});
-      setTimeout(()=>{try{masterEnv.disconnect();}catch(e){}},(hold+rDur+0.25)*1000);
-    }
-  };
-}
-
-function triggerWarmChord(fade,holdOverlap){
-  if(!ctx||!warmFilt||!S.padEnabled) return;
-  const notes=getWarmVoicingNotes();
-  warmBusyUntil=ctx.currentTime+10;
-  const prev=warmGroup;
-  warmGroup=spawnWarmChordBlock(notes,fade||1.5);
-  if(prev) prev.rel((fade||1.5)*1.25,holdOverlap||0.42);
-}
-
-function triggerChordEntryBell(atTime){
-  if(!ctx||!L.stars||!S.padEnabled) return;
-  const ch=getActiveChordInfo();
-  const ivs=chordIntervalsForInfo(ch);
-  const baseMidi=72+ch.rootPc;
-  const bellNotes=[baseMidi+(ivs[1]??4)];
-  if(Math.random()<0.65) bellNotes.push(baseMidi+12);
-
-  bellNotes.forEach((m,idx)=>{
-    const T=Math.max(ctx.currentTime,atTime)+idx*rnd(0.045,0.09);
-    const pan=idx===0?rnd(-0.32,0.18):rnd(0.12,0.45);
-    const pk=idx===0?0.052:0.036;
-    const len=rnd(1.35,1.85);
-    playSingleStar(m,pk,pan,T,len);
-  });
-}
-
-function applyChordSound(fade,withBell){
-  if(!ctx||!running||!S.padEnabled) return;
-  const f=fade||1.35;
-  const holdOverlap=Math.min(0.55,f*0.36);
-  const prevCore=active;
-  active=spawnTapeCore(f);
-  if(prevCore) prevCore.rel(f*1.25,holdOverlap);
-  triggerWarmChord(f,holdOverlap);
-  if(withBell) triggerChordEntryBell(ctx.currentTime+0.02);
-  if(airFilt){
-    const ch=getActiveChordInfo();
-    airFilt.frequency.setTargetAtTime(mf(60+ch.rootPc),ctx.currentTime,2.0);
-  }
-}
-
-function triggerDistantVoice(){
-  if(!ctx||!L.comet||!S.padEnabled) return;
-  if(stopPrevVoice){try{stopPrevVoice();}catch(e){}stopPrevVoice=null;}
-  const len=curModeLen(),degPool=Array.from({length:len+1},(_,i)=>i);
-  const firstDeg=degPool[Math.random()*degPool.length|0],cnt=Math.random()<0.45?1:2,ds=[firstDeg];
-  if(cnt===2){
-    const firstSemi=off(firstDeg),close=[];
-    for(let d=-2;d<=len+2;d++) if(d!==firstDeg&&Math.abs(off(d)-firstSemi)<=2) close.push(d);
-    if(close.length) ds.push(close[Math.random()*close.length|0]);
-  }
-  const ms=ds.map(d=>tn()+off(d)),du=ds.map(()=>rnd(1.3,2.2));
-  const totalPhraseDur=du.reduce((a,b)=>a+b,0),releaseTail=1.9,life=totalPhraseDur+releaseTail+1.4,T=ctx.currentTime+.08;
-  cometBusyUntil=Math.max(cometBusyUntil,T+life+1.2);
-
-  const g=ctx.createGain(),pn=ctx.createStereoPanner();
-  const oa=ctx.createOscillator(),ob=ctx.createOscillator(),oAir=ctx.createOscillator();
-  const ga=ctx.createGain(),gb=ctx.createGain(),gAir=ctx.createGain();
-  const vb=ctx.createOscillator(),vg=ctx.createGain();
-
-  oa.setPeriodicWave(W.a);ob.setPeriodicWave(W.o);oAir.type='sine';
-  ga.gain.value=.4;gb.gain.value=.46;gAir.gain.value=.08;
-
-  const lastStartTime=T+(ds.length>1?du[0]:0),vibOnset=lastStartTime+0.35,vibPeak=Math.min(T+totalPhraseDur,vibOnset+0.85);
-  vb.frequency.value=5.2;
-  vg.gain.setValueAtTime(0,T);vg.gain.setValueAtTime(0,vibOnset);vg.gain.linearRampToValueAtTime(12.5,vibPeak);vg.gain.linearRampToValueAtTime(2.5,T+totalPhraseDur);
-  vb.connect(vg);vg.connect(oa.detune);vg.connect(ob.detune);vg.connect(oAir.detune);
-
-  const f1=mf(ms[0]),scoopF=mf(ms[0]-0.5);
-  oa.frequency.setValueAtTime(scoopF,T);ob.frequency.setValueAtTime(scoopF,T);oAir.frequency.setValueAtTime(scoopF*2,T);
-  oa.frequency.setTargetAtTime(f1,T+0.04,.24);ob.frequency.setTargetAtTime(f1,T+0.04,.24);oAir.frequency.setTargetAtTime(f1*2,T+0.04,.24);
-  if(ms.length>1){
-    const f2=mf(ms[1]);
-    oa.frequency.setTargetAtTime(f2,lastStartTime,.32);ob.frequency.setTargetAtTime(f2,lastStartTime,.32);oAir.frequency.setTargetAtTime(f2*2,lastStartTime,.32);
-  }
-
-  const distHp=ctx.createBiquadFilter();distHp.type='highpass';distHp.frequency.value=210;
-  const distLp=ctx.createBiquadFilter();distLp.type='lowpass';distLp.frequency.setValueAtTime(1150+800*S.horizon,T);distLp.Q.value=.55;
-  voiceDistLp=distLp;
-
-  const pk=.18;
-  g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(pk*.65,T+.38);g.gain.setTargetAtTime(pk,lastStartTime,.32);g.gain.setTargetAtTime(0,T+totalPhraseDur,releaseTail);
-
-  oa.connect(ga);ga.connect(g);ob.connect(gb);gb.connect(g);oAir.connect(gAir);gAir.connect(g);
-  g.connect(distHp);distHp.connect(distLp);
-  pn.pan.value=rnd(-.48,.48);distLp.connect(pn);
-  pn.connect(L.comet.br);
-
-  [oa,ob,oAir,vb].forEach(o=>{o.start(T);o.stop(T+life);});
-  const fnStop=()=>{
-    const nowC=ctx?ctx.currentTime:0;
-    try{g.gain.cancelScheduledValues(nowC);g.gain.setValueAtTime(g.gain.value,nowC);g.gain.linearRampToValueAtTime(0,nowC+.25);}catch(e){}
-  };
-  fnStop._ref=fnStop;stopPrevVoice=fnStop;
-  oa.onended=()=>{
-    if(stopPrevVoice&&stopPrevVoice._ref===fnStop) stopPrevVoice=null;
-    if(voiceDistLp===distLp) voiceDistLp=null;
-    try{pn.disconnect();g.disconnect();}catch(e){}
-  };
-}
-
-function triggerGuitarPluck(midiNote,atTime,vel,panPos,durSec,softness){
-  if(!ctx||!L.glass||!S.padEnabled) return;
-  const f=mf(midiNote);
-  const soft=softness||0;
-  const life=Math.max(1.25,durSec||2.1);
-  const osc=ctx.createOscillator();
-  const mod=ctx.createOscillator();
-  const modGain=ctx.createGain();
-  const filt=ctx.createBiquadFilter();
-  const env=ctx.createGain();
-  const pan=ctx.createStereoPanner();
-
-  osc.type='triangle';
-  osc.frequency.setValueAtTime(f,atTime);
-
-  mod.type='sine';
-  mod.frequency.setValueAtTime(f*2.0,atTime);
-  const modPeak=f*((soft>0.5?0.24:0.52)*vel);
-  modGain.gain.setValueAtTime(Math.max(0.4,modPeak),atTime);
-  modGain.gain.exponentialRampToValueAtTime(Math.max(0.4,f*0.003),atTime+(soft>0.5?0.28:0.17));
-  mod.connect(modGain);
-  modGain.connect(osc.frequency);
-
-  filt.type='lowpass';
-  const fStart=soft>0.5?(1050+950*vel):(1450+1650*vel);
-  filt.frequency.setValueAtTime(fStart,atTime);
-  filt.frequency.exponentialRampToValueAtTime(420,atTime+life*0.92);
-  filt.Q.value=soft>0.5?0.65:0.8;
-
-  const atk=soft>0.5?rnd(0.08,0.22):0.009;
-  const peak=(soft>0.5?0.095:0.115)*vel;
-  env.gain.setValueAtTime(0.0001,atTime);
-  env.gain.linearRampToValueAtTime(peak,atTime+atk);
-  env.gain.exponentialRampToValueAtTime(peak*(soft>0.5?0.52:0.38),atTime+atk+0.35);
-  env.gain.exponentialRampToValueAtTime(0.0002,atTime+life);
-
-  pan.pan.value=Math.max(-0.85,Math.min(0.85,panPos));
-
-  osc.connect(filt);
-  filt.connect(env);
-  env.connect(pan);
-  pan.connect(L.glass.br);
-
-  osc.start(atTime);
-  mod.start(atTime);
-  osc.stop(atTime+life+0.08);
-  mod.stop(atTime+life+0.08);
-  osc.onended=()=>{try{env.disconnect();pan.disconnect();filt.disconnect();}catch(e){}};
-}
-
-function getGuitarChordNotes(){
-  const ch=getActiveChordInfo();
-  const ivs=chordIntervalsForInfo(ch);
-  let rootBass=40+((ch.rootPc-4+12)%12);
-  if(rootBass>50) rootBass-=12;
-  const midIv=ivs[1]??4;
-  const topIv=ivs[ivs.length-1]??7;
-  const thirdBass=rootBass+midIv;
-  const fifthBass=rootBass+topIv;
-  const octave=rootBass+12;
-  const thirdHigh=rootBass+12+midIv;
-  const fifthHigh=rootBass+12+topIv;
-  const octaveHigh=rootBass+24;
-  const thirdTop=rootBass+24+midIv;
-  return {rootBass,thirdBass,fifthBass,octave,thirdHigh,fifthHigh,octaveHigh,thirdTop};
-}
-
-function fireDelicateArpBrush(atTime){
-  if(!ctx||!L.glass||!isPadLive()) return;
-  const t=Math.max(ctx.currentTime,atTime)+rnd(0.015,0.045);
-  const {rootBass,thirdBass,fifthBass,octave,thirdHigh,fifthHigh,octaveHigh}=getGuitarChordNotes();
-  const patterns=[
-    [
-      {n:rootBass,   dt:0.00, v:0.46, p:-0.14, d:3.2, s:0.82},
-      {n:fifthHigh,  dt:0.13, v:0.34, p: 0.16, d:2.8, s:0.88},
-      {n:thirdHigh,  dt:0.27, v:0.30, p: 0.04, d:2.6, s:0.90},
-      {n:octave,     dt:0.42, v:0.28, p:-0.08, d:2.5, s:0.92}
-    ],
-    [
-      {n:rootBass,   dt:0.00, v:0.45, p:-0.12, d:3.1, s:0.82},
-      {n:octaveHigh, dt:0.12, v:0.32, p: 0.22, d:2.9, s:0.88},
-      {n:fifthHigh,  dt:0.25, v:0.31, p: 0.10, d:2.6, s:0.90},
-      {n:thirdHigh,  dt:0.39, v:0.27, p:-0.04, d:2.4, s:0.92}
-    ],
-    [
-      {n:rootBass,   dt:0.00, v:0.44, p:-0.15, d:3.2, s:0.84},
-      {n:fifthBass,  dt:0.14, v:0.32, p:-0.04, d:2.7, s:0.88},
-      {n:thirdHigh,  dt:0.29, v:0.33, p: 0.14, d:2.7, s:0.90},
-      {n:fifthHigh,  dt:0.45, v:0.29, p: 0.24, d:2.6, s:0.92}
-    ],
-    [
-      {n:thirdHigh,  dt:0.00, v:0.33, p: 0.18, d:2.8, s:0.88},
-      {n:rootBass,   dt:0.11, v:0.46, p:-0.14, d:3.2, s:0.82},
-      {n:octave,     dt:0.26, v:0.30, p: 0.02, d:2.5, s:0.90},
-      {n:fifthHigh,  dt:0.41, v:0.28, p: 0.15, d:2.5, s:0.92}
-    ]
-  ];
-  const brush=patterns[Math.random()*patterns.length|0];
-  brush.forEach(item=>{
-    triggerGuitarPluck(item.n,t+item.dt+rnd(-0.012,0.012),item.v,item.p,item.d,item.s);
-  });
-}
-
-function triggerFreeShards(){
-  if(!isPadLive()) return;
-  const {rootBass,thirdBass,fifthBass,octave,thirdHigh,fifthHigh,octaveHigh}=getGuitarChordNotes();
-  const bank=[
-    [octave,thirdHigh,fifthHigh,octaveHigh],
-    [fifthBass,octave,thirdHigh,fifthHigh],
-    [rootBass+12,fifthHigh,thirdHigh],
-    [thirdBass+12,fifthHigh,octaveHigh]
-  ];
-  const phrase=bank[Math.random()*bank.length|0];
-  const longNoteMode=Math.random()<0.45;
-  const t0=ctx.currentTime+0.04;
-  const panBase=rnd(-0.55,0.55);
-  let dt=0;
-
-  if(longNoteMode){
-    const m=phrase[Math.random()*phrase.length|0];
-    const dur=rnd(3.8,5.8);
-    triggerGuitarPluck(m,t0,rnd(0.45,0.62),panBase,dur,0.85);
-    glassBusyUntil=Math.max(glassBusyUntil,t0+dur+rnd(12,20));
-  }else{
-    phrase.forEach((m,i)=>{
-      const dur=rnd(2.8,4.4);
-      triggerGuitarPluck(m,t0+dt,rnd(0.42,0.58)*(1-i*0.06),panBase+(i-1)*0.16,dur,0.75);
-      dt+=rnd(0.68,1.18);
-    });
-    glassBusyUntil=Math.max(glassBusyUntil,t0+dt+rnd(14,24));
-  }
-}
-
-function applySlotChangeNow(slot,atAudioTime){
-  const targetInfo=resolveSlotInfo(slot);
-  let nextMod=null;
-  if(S.armedMod){
-    nextMod=getEffectiveModForInfo(S.armedMod,targetInfo);
-    S.armedMod=null;
-  }
-  S.chordMod=nextMod;
-  S.slot={...slot};
-
-  if(!S.padEnabled || !running){
-    if(!ensureAudioGraph()) return;
-    S.padEnabled=true;
-    running=true;
-    document.body.classList.add('live');
-    syncHorizonAndSpace(.2);
-    if(mst && ctx){
-      mst.gain.cancelScheduledValues(ctx.currentTime);
-      mst.gain.setTargetAtTime(S.masterGain,ctx.currentTime,.2);
-    }
-    const t0=ctx.currentTime;
-    up={warm:t0+14.0,glass:t0+2.5,comet:t0+14.0,stars:t0+5.0};
-    ev={glass:t0+3.5,comet:t0+15.0,stars:t0+5.5};
-    nextWarmAt=t0+16;
-    nextIceCrackAt=t0+rnd(10,18);nextRadioAt=t0+rnd(15,24);nextIceDustAt=t0+rnd(12,20);
-  }
-
-  renderWheelUI();
-  updatePatternButtons();
-
-  if(running && ctx && S.padEnabled){
-    applyChordSound(1.3,true);
-    fireDelicateArpBrush(atAudioTime||ctx.currentTime);
-  }
-}
-
-function starPool(){
-  const set=[0,1,2,4,5].map(i=>(S.key+off(i))%12),r=[];
-  for(let m=81;m<=103;m++) if(set.includes(m%12)) r.push(m);
-  return r;
-}
-
-function playSingleStar(m,pk,pan,T,len){
-  const f=mf(m),E=Math.min(1.15,len||rnd(.55,.95));
-  const c=ctx.createOscillator(),mo=ctx.createOscillator(),mg=ctx.createGain(),g=ctx.createGain(),p=ctx.createStereoPanner();
-  c.type='sine';c.frequency.value=f;mo.type='sine';mo.frequency.value=f*3.0;
-  mg.gain.setValueAtTime(f*.55,T);mg.gain.exponentialRampToValueAtTime(f*.004,T+Math.min(.22,E*.28));mo.connect(mg);mg.connect(c.frequency);
-  g.gain.setValueAtTime(0.0001,T);g.gain.linearRampToValueAtTime(pk,T+.008);g.gain.exponentialRampToValueAtTime(.00015,T+E);
-  p.pan.value=Math.max(-1,Math.min(1,pan));
-  c.connect(g);g.connect(p);p.connect(L.stars.br);
-  c.start(T);mo.start(T);c.stop(T+E+.05);mo.stop(T+E+.05);
-  c.onended=()=>{try{g.disconnect();p.disconnect();}catch(x){}};
-  return T+E;
-}
-
-function triggerStarTwinkle(){
-  if(!S.padEnabled) return;
-  const pool=starPool();if(!pool.length) return;
-  const T=ctx.currentTime+.04,pan=rnd(-.78,.78);
-  if(Math.random()<0.38){
-    const startIdx=Math.random()*Math.max(1,pool.length-2)|0;let tt=T;
-    for(let i=0;i<2;i++){starsBusyUntil=Math.max(starsBusyUntil,playSingleStar(pool[startIdx+i],rnd(.065,.092),pan+i*.18,tt,rnd(.52,.85))+.2);tt+=rnd(.14,.26);}
-  }else{
-    starsBusyUntil=Math.max(starsBusyUntil,playSingleStar(pool[Math.random()*pool.length|0],rnd(.07,.10),pan,T,rnd(.6,.95))+.2);
-  }
-}
-
-function triggerIceCrystalDust(){
-  if(!ctx||!L.stars||!S.padEnabled) return;
-  const t0=ctx.currentTime+.04,count=6+(Math.random()*4|0),startPan=rnd(-.85,.85),panDir=startPan>0?-1:1;
-  for(let i=0;i<count;i++){
-    const dt=i*rnd(.14,.30)+rnd(0,.08),T=t0+dt,freq=rnd(2800,5600),life=rnd(.28,.62);
-    const osc=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner();
-    osc.type='sine';osc.frequency.setValueAtTime(freq,T);
-    const pk=rnd(.016,.032)*(0.65+0.35*Math.sin(Math.PI*(i+1)/(count+1)));
-    g.gain.setValueAtTime(0.0001,T);g.gain.linearRampToValueAtTime(pk,T+.008);g.gain.exponentialRampToValueAtTime(.0001,T+life);
-    p.pan.value=Math.max(-1,Math.min(1,startPan+panDir*((i/Math.max(1,count-1))*rnd(.85,1.45))+rnd(-.15,.15)));
-    osc.connect(g);g.connect(p);p.connect(L.stars.br);
-    osc.start(T);osc.stop(T+life+.04);
-    osc.onended=()=>{try{g.disconnect();p.disconnect();}catch(e){}};
-  }
-}
-
-function applyImmediateKeyChange(){
-  clearMorphTimers();
-  applyChordSound(2.2);
-  snd.key=S.key;snd.mode=S.mode;
-}
-
-const TR={
-  soft:{totalMs:8500,chordShiftMs:2200,constellationStartMs:4600,constellationStepMs:340,riser:.034,sw:1.10,rv:1.28,starCount:5,padRel:3.8},
-  epic:{totalMs:11500,chordShiftMs:3000,constellationStartMs:6200,constellationStepMs:400,riser:.056,sw:1.18,rv:1.45,starCount:7,padRel:4.6}
-};
-const pcs=(k,m)=>(MODES[m]||MODES.maj).map(i=>(k+i)%12);
-
-function morphKeyChange(){
-  clearMorphTimers();isMorphing=true;
-  const P=TR[S.tr]||TR.soft,prevPcs=pcs(snd.key,snd.mode),nextPcs=pcs(S.key,S.mode);
-  if(warmGroup){warmGroup.rel(P.padRel);warmGroup=null;}
-  let bridgePcs=prevPcs.filter(x=>nextPcs.includes(x));
-  if(bridgePcs.length<2) bridgePcs=[0,2,4].map(i=>nextPcs[i]);
-  const bridgePool=[];for(let m=64;m<=84;m++) if(bridgePcs.includes(m%12)) bridgePool.push(m);
-  const bridgeNotes=[...new Set(Array.from({length:4},(_,i)=>bridgePool[Math.round(i*(bridgePool.length-1)/3)]))];
-  bridgeNotes.forEach((m,i)=>{
-    scheduleMorph(()=>{
-      const T=ctx.currentTime,f=mf(m),life=2.2,g=ctx.createGain(),p=ctx.createStereoPanner(),o=ctx.createOscillator();
-      o.type='sine';o.frequency.value=f;
-      g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.052,T+.03);g.gain.exponentialRampToValueAtTime(.0004,T+life);
-      p.pan.value=(i-1.5)*.35;o.connect(g);g.connect(p);p.connect(L.glass.br);
-      o.start(T);o.stop(T+life+.08);o.onended=()=>{try{g.disconnect();p.disconnect();}catch(e){}};
-    },350+i*540);
-  });
-  const T0=ctx.currentTime,ns=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),rg=ctx.createGain(),totalSec=P.totalMs/1000;
-  ns.buffer=getNoise();ns.loop=true;bp.type='bandpass';bp.Q.value=3.5;
-  bp.frequency.setValueAtTime(380,T0);bp.frequency.exponentialRampToValueAtTime(3100,T0+totalSec*.85);
-  rg.gain.setValueAtTime(0,T0);rg.gain.linearRampToValueAtTime(P.riser,T0+totalSec*.55);rg.gain.linearRampToValueAtTime(0,T0+totalSec);
-  ns.connect(bp);bp.connect(rg);rg.connect(bus);ns.start(T0);ns.stop(T0+totalSec+.2);
-  const c=ctx.currentTime;
-  ['warm','comet','stars'].forEach(q=>{if(L[q]) L[q].o.gain.setTargetAtTime(effectiveLayerGain(q)*P.sw,c,2.0);});
-  wet.gain.setTargetAtTime(S.space*1.65*P.rv,c,1.8);
-  scheduleMorph(()=>{
-    applyChordSound(2.2);
-    snd.key=S.key;snd.mode=S.mode;
-  },P.chordShiftMs);
-  const newStarPool=[],starSet=[0,1,2,4,5].map(i=>(S.key+off(i))%12);
-  for(let m=79;m<=103;m++) if(starSet.includes(m%12)) newStarPool.push(m);
-  const constellation=[],stepSpan=Math.max(1,Math.floor((newStarPool.length-1)/Math.max(1,P.starCount-1)));
-  for(let i=0;i<P.starCount;i++){const idx=Math.min(newStarPool.length-1,i*stepSpan+(i%2===1?1:0));if(newStarPool[idx]!=null) constellation.push(newStarPool[idx]);}
-  [...new Set(constellation)].forEach((m,i)=>{
-    scheduleMorph(()=>{
-      const T=ctx.currentTime,isLast=i===constellation.length-1;
-      const pan=Math.sin((i/Math.max(1,constellation.length-1)-.5)*Math.PI)*.82;
-      const pk=isLast?.08:(.05+.025*(i/constellation.length)),len=isLast?1.0:rnd(.55,.85);
-      playSingleStar(m,pk,pan,T,len);starsBusyUntil=Math.max(starsBusyUntil,T+len+.5);
-    },P.constellationStartMs+i*P.constellationStepMs+(i*25));
-  });
-  scheduleMorph(()=>{
-    isMorphing=false;const c2=ctx.currentTime;
-    ['warm','comet','stars'].forEach(q=>{if(L[q]) L[q].o.gain.setTargetAtTime(effectiveLayerGain(q),c2,2.2);});
-    wet.gain.setTargetAtTime(S.space*1.65,c2,2.2);
-    ev.stars=c2+rnd(12,18);ev.glass=c2+rnd(8,14);
-  },P.totalMs);
-}
-
-function setSpace(tc){
-  if(!ctx) return;
-  const CP=[1.22,1.24,1,.84,.74],t=ctx.currentTime,x=S.space*4,i=Math.min(3,x|0),tau=tc||.2;
-  const horizonRevBoost=1+(1-S.horizon)*0.45;
-  wet.gain.setTargetAtTime(S.space*1.65*horizonRevBoost,t,tau);
-  dry.gain.setTargetAtTime((1-S.space*.35)*(S.horizon*S.horizon),t,tau);
-  comp.gain.setTargetAtTime(CP[i]+(CP[i+1]-CP[i])*(x-i),t,tau);
-  const w=Math.min(1,S.space*2);gS.gain.setTargetAtTime(w,t,tau);gM.gain.setTargetAtTime(1-w,t,tau);
-}
-
-function tick(){
-  if(!ctx) return;
-  if(isPadLive() && ctx.state!=='running') ctx.resume().catch(()=>{});
-
-  const t=ctx.currentTime;
-  if(isPadLive() && !isMorphing && t>=(up.warm||0) && t>=nextWarmAt && t>=warmBusyUntil){
-    triggerWarmChord(2.6);
-    nextWarmAt=t+Math.max(12,EVO_BASE*.7)+rnd(2,6);
-  }
-  if(isPadLive() && !isMorphing && t>=nextIceCrackAt){triggerLakeIceCrack();nextIceCrackAt=t+rnd(18,34);}
-  if(isPadLive() && !isMorphing && t>=nextRadioAt){triggerPolarRadioSweep();nextRadioAt=t+rnd(22,42);}
-  if(isPadLive() && !isMorphing && t>=(up.glass||0) && t>=(ev.glass||0) && t>=glassBusyUntil){triggerFreeShards();ev.glass=t+rnd(12,22);}
-  if(isPadLive() && !isMorphing && t>=(up.comet||0) && t>=(ev.comet||0) && t>=cometBusyUntil){triggerDistantVoice();ev.comet=t+rnd(34,52);}
-  if(isPadLive() && !isMorphing && t>=(up.stars||0) && t>=(ev.stars||0) && t>=starsBusyUntil){triggerStarTwinkle();ev.stars=t+rnd(16,26);}
-  if(isPadLive() && !isMorphing && t>=(up.stars||0) && t>=nextIceDustAt){triggerIceCrystalDust();nextIceDustAt=t+rnd(22,38);}
-}
-
-function startPadFromTonic(){
-  setStatus('');clearTimeout(closeTm);clearMorphTimers();
-  if(!ensureAudioGraph()) return;
-  ctx.resume().catch(()=>{});
-
-  const t0=ctx.currentTime;
-  S.slot={bank:'wheel',idx:0};
-  S.chordMod=getEffectiveModForInfo(S.armedMod,resolveSlotInfo(S.slot));
-  S.armedMod=null;
-  S.padEnabled=true;
-  running=true;
-  document.body.classList.add('live');
-
-  syncHorizonAndSpace(.2);
-  if(mst){
-    mst.gain.cancelScheduledValues(t0);
-    mst.gain.setTargetAtTime(S.masterGain,t0,.2);
-  }
-
-  snd.key=S.key;snd.mode=S.mode;
-  warmBusyUntil=0;cometBusyUntil=0;glassBusyUntil=0;starsBusyUntil=0;
-  active=spawnTapeCore(2.2);triggerWarmChord(2.4);
-  fireDelicateArpBrush(t0+0.08);
-  up={warm:t0+4.0,glass:t0+2.2,comet:t0+12.0,stars:t0+4.0};
-  ev={glass:t0+3.2,comet:t0+14.0,stars:t0+4.5};
-  nextWarmAt=t0+14;
-  nextIceCrackAt=t0+rnd(8,15);nextRadioAt=t0+rnd(13,22);nextIceDustAt=t0+rnd(10,18);
-
-  updatePatternButtons();
-  renderWheelUI();
-}
-
-function stopPadLayers(){
-  S.padEnabled=false;
-  running=false;
-  document.body.classList.remove('live');
-  stopPrevVoice=null;voiceDistLp=null;
-
-  if(ctx){
-    const t=ctx.currentTime;
-    if(active){active.rel(1.8);active=null;}
-    if(warmGroup){warmGroup.rel(2.0);warmGroup=null;}
-    for(const k of ['sub','warm','glass','comet','stars','air']){
-      if(L[k]&&L[k].o){
-        const g=L[k].o.gain;
-        const fadeSec=k==='air'?7.5:2.8;
-        g.cancelScheduledValues(t);
-        g.setValueAtTime(g.value,t);
-        g.linearRampToValueAtTime(0,t+fadeSec);
+    function copyJarCard() {
+      const btn = document.getElementById('copyCardBtn');
+      const mark = () => {
+        btn.dataset.copied = '1';
+        btn.textContent = I18N[currentLang].copiedBtn;
+        setTimeout(() => {
+          delete btn.dataset.copied;
+          btn.textContent = I18N[currentLang].copyBtn;
+        }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(JAR_CARD).then(mark).catch(() => {});
       }
     }
-  }
 
-  clearInterval(tk);clearInterval(hbTimer);clearMorphTimers();
-  tk=null;hbTimer=null;
-  const c=ctx;
-  if(c){
-    const t=c.currentTime;
-    if(mst){mst.gain.cancelScheduledValues(t);mst.gain.setValueAtTime(mst.gain.value,t);mst.gain.linearRampToValueAtTime(0,t+7.8);}
-    ctx=null;
-    closeTm=setTimeout(()=>{try{c.close().catch(()=>{});}catch(e){}},8000);
-    L={};
-  }
+    function togglePhoto() {
+      const img = document.getElementById('mainPhoto');
+      const fallback = document.getElementById('photoFallback');
 
-  updatePatternButtons();
-  renderWheelUI();
-}
+      isStageMode = !isStageMode;
+      fallback.classList.add('hidden');
+      img.classList.remove('hidden');
 
-function toggleCenterPad(){
-  clearTimeout(closeTm);
-  if(isPadLive()){
-    stopPadLayers();
-  }else{
-    startPadFromTonic();
-  }
-}
-
-const majButtons=[],minButtons=[];
-NN.forEach((nm,i)=>{
-  const bm=document.createElement('button');
-  bm.type='button';bm.textContent=nm;bm.dataset.k=i;
-  bm.onclick=()=>selectKeyAndMode(i,'maj');
-  $('#majKeysGrid').appendChild(bm);
-  majButtons.push(bm);
-
-  const bn=document.createElement('button');
-  bn.type='button';bn.textContent=nm+'m';bn.dataset.k=i;
-  bn.onclick=()=>selectKeyAndMode(i,'min');
-  $('#minKeysGrid').appendChild(bn);
-  minButtons.push(bn);
-});
-
-const chordButtons=[];
-for(let i=0;i<6;i++){
-  const a=i/6*2*Math.PI;
-  const b=document.createElement('button');
-  b.type='button';
-  b.className='k-chord';
-  b.dataset.idx=i;
-  b.style.left=(50+38.5*Math.sin(a))+'%';
-  b.style.top=(50-38.5*Math.cos(a))+'%';
-  b.onclick=()=>selectChordSlot({bank:'wheel',idx:i});
-  $('#dial').appendChild(b);
-  chordButtons.push(b);
-}
-
-const specialButtons=[];
-const SPECIAL_ARC_POS=[
-  {left:'24%',top:'34%'},
-  {left:'50%',top:'74%'},
-  {left:'76%',top:'34%'}
-];
-for(let i=0;i<3;i++){
-  const b=document.createElement('button');
-  b.type='button';
-  b.dataset.idx=i;
-  b.style.left=SPECIAL_ARC_POS[i].left;
-  b.style.top=SPECIAL_ARC_POS[i].top;
-  b.onclick=()=>selectChordSlot({bank:'special',idx:i});
-  $('#specialBtns').appendChild(b);
-  specialButtons.push(b);
-}
-
-document.querySelectorAll('#chordMods button').forEach(b=>{
-  b.onclick=()=>{
-    const mod=b.dataset.mod;
-    const isSameArmed=(S.armedMod===mod);
-    const isSameActive=(S.armedMod===null && S.chordMod===mod);
-
-    if(isSameArmed){
-      if(S.modVariant===0){
-        S.modVariant=1;
-        S.armedMod=mod;
-      }else{
-        S.armedMod=null;
-        S.modVariant=0;
-        if(S.chordMod===mod) S.chordMod=null;
+      if (isStageMode) {
+        img.src = 'bass.jpg';
+        img.onerror = () => handleMissingImg(img, 'bass.jpg');
+      } else {
+        img.src = 'portrait.jpg';
+        img.onerror = () => handleMissingImg(img, 'portrait.jpg');
       }
-    }else if(isSameActive){
-      S.chordMod=null;
-      S.armedMod=null;
-      S.modVariant=0;
-    }else{
-      S.armedMod=mod;
-      S.modVariant=0;
+      renderLang();
     }
-    renderWheelUI();
-  };
-});
 
-function selectKeyAndMode(keyIdx,modeName){
-  const changed=S.key!==keyIdx||S.mode!==modeName;
-  S.key=keyIdx;
-  S.mode=modeName;
-  S.slot={bank:'wheel',idx:0};
-  S.chordMod=null;
-  S.armedMod=null;
-  S.modVariant=0;
-  renderWheelUI();
-  if(changed&&isPadLive()){
-    if(S.tr==='off') applyImmediateKeyChange();
-    else morphKeyChange();
-  }
-}
+    function handleMissingImg(imgEl, filename) {
+      imgEl.classList.add('hidden');
+      const fallback = document.getElementById('photoFallback');
+      const nameSpan = document.getElementById('missingFileName');
+      nameSpan.textContent = filename;
+      fallback.classList.remove('hidden');
+    }
 
-function selectChordSlot(nextSlot){
-  clearTimeout(closeTm);
-  const nowMs=performance.now();
-  if(nowMs-lastChordInputAt < ANTI_SPAM_GUARD_MS) return;
-  lastChordInputAt=nowMs;
-
-  if(!ctx){
-    applySlotChangeNow(nextSlot,0);
-    return;
-  }
-  applySlotChangeNow(nextSlot,ctx.currentTime);
-}
-
-function renderWheelUI(){
-  majButtons.forEach((b,i)=>b.setAttribute('aria-pressed',S.mode==='maj'&&S.key===i));
-  minButtons.forEach((b,i)=>b.setAttribute('aria-pressed',S.mode==='min'&&S.key===i));
-
-  const keyLabel=NN[S.key]+(S.mode==='min'?'m':'');
-  $('#midKeyTag').textContent=(lang==='uk'?'ТОН ':'KEY ')+keyLabel;
-
-  const activeCh=getActiveChordInfo();
-  $('#midChord').textContent=activeCh.label;
-
-  $('#midPending').textContent=S.armedMod?('next: '+S.armedMod+(S.modVariant?'+':'')):'';
-
-  document.querySelectorAll('#chordMods button').forEach(b=>{
-    const m=b.dataset.mod;
-    const isArmed=(S.armedMod===m);
-    const isActive=(S.armedMod===null && S.chordMod===m);
-    b.classList.toggle('armed-green',isArmed);
-    b.setAttribute('aria-pressed',isActive);
-  });
-
-  chordButtons.forEach((b,idx)=>{
-    const info=resolveSlotInfo({bank:'wheel',idx});
-    b.textContent=info.label;
-    const isAct=isPadLive() && S.slot.bank==='wheel'&&S.slot.idx===idx;
-    b.setAttribute('aria-pressed',isAct);
-  });
-
-  specialButtons.forEach((b,idx)=>{
-    const info=resolveSlotInfo({bank:'special',idx});
-    b.textContent=info.label;
-    const isAct=isPadLive() && S.slot.bank==='special'&&S.slot.idx===idx;
-    b.setAttribute('aria-pressed',isAct);
-  });
-}
-
-function row(host,name,min,max,step,val,fmt,fn){
-  const l=document.createElement('label');l.className='slider-row';
-  const s=document.createElement('span'),i=document.createElement('input'),o=document.createElement('span');
-  s.dataset.t=name;i.type='range';i.min=min;i.max=max;i.step=step;i.value=val;o.textContent=fmt(val);
-  UPD.push(()=>{o.textContent=fmt(+i.value);});
-  i.oninput=()=>{o.textContent=fmt(+i.value);fn(+i.value);};
-  l.append(s,i,o);$(host).appendChild(l);
-}
-
-Object.keys(REF).forEach(k=>{
-  const [g,p]=REF[k];
-  row('#layers',k,0,100,1,p,v=>String(Math.round(v)),v=>{
-    if(k==='space'){S.space=v/100;if(ctx) setSpace(.12);return;}
-    S.vol[k]=(v/100)*g;if(ctx&&L[k]) L[k].o.gain.setTargetAtTime(effectiveLayerGain(k),ctx.currentTime,.1);
-  });
-});
-
-row('#layers','masterGainLabel',0,200,1,Math.round(S.masterGain*100),v=>`${Math.round(v)}%`,v=>{
-  S.masterGain=v/100;if(ctx&&mst) mst.gain.setTargetAtTime(S.masterGain,ctx.currentTime,.08);
-});
-
-function createHorizonControl(host){
-  const box=document.createElement('div');box.className='horizon-wrap';
-  const title=document.createElement('div');title.className='horizon-title';title.dataset.t='horizon';
-  const dial=document.createElement('div');dial.className='horizon-dial';dial.tabIndex=0;dial.setAttribute('role','slider');dial.setAttribute('aria-valuemin','0');dial.setAttribute('aria-valuemax','100');
-  const R=26,C=2*Math.PI*R,dashTotal=C*.75;
-  dial.innerHTML=`<svg viewBox="0 0 62 62"><circle cx="31" cy="31" r="${R}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="3.5" stroke-dasharray="${dashTotal} ${C}" stroke-linecap="round" transform="rotate(135 31 31)"/><circle class="horizon-arc" cx="31" cy="31" r="${R}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-dasharray="0 ${C}" stroke-linecap="round" transform="rotate(135 31 31)" style="color:var(--acc)"/></svg><div class="horizon-cap"><div class="horizon-ptr"></div></div>`;
-  const valEl=document.createElement('div');valEl.className='horizon-val';
-  const arcEl=dial.querySelector('.horizon-arc'),ptrEl=dial.querySelector('.horizon-ptr');
-  const renderHorizon=()=>{
-    const n=Math.min(1,Math.max(0,S.horizon)),pct=Math.round(n*100);
-    arcEl.setAttribute('stroke-dasharray',`${dashTotal*n} ${C}`);ptrEl.style.transform=`rotate(${-135+n*270}deg)`;
-    valEl.textContent=String(pct);dial.setAttribute('aria-valuenow',String(pct));
-  };
-  UPD.push(renderHorizon);renderHorizon();
-  const updateHorizon=nextN=>{S.horizon=Math.min(1,Math.max(0,nextN));syncHorizonAndSpace(.12);};
-  let dragStartY=0,dragStartNorm=0,dragging=false;
-  dial.addEventListener('pointerdown',e=>{e.preventDefault();dragging=true;dragStartY=e.clientY;dragStartNorm=S.horizon;dial.setPointerCapture(e.pointerId);});
-  dial.addEventListener('pointermove',e=>{if(dragging) updateHorizon(dragStartNorm+(dragStartY-e.clientY)/110);});
-  const endDrag=()=>{dragging=false;};
-  dial.addEventListener('pointerup',endDrag);dial.addEventListener('pointercancel',endDrag);
-  dial.addEventListener('wheel',e=>{e.preventDefault();updateHorizon(S.horizon+(e.deltaY<0?0.02:-0.02));},{passive:false});
-  dial.addEventListener('keydown',e=>{
-    let d=0;
-    if(e.key==='ArrowUp'||e.key==='ArrowRight') d=0.02;
-    else if(e.key==='ArrowDown'||e.key==='ArrowLeft') d=-0.02;
-    if(d!==0){e.preventDefault();updateHorizon(S.horizon+d);}
-  });
-  box.append(title,dial,valEl);$(host).appendChild(box);
-}
-
-createHorizonControl('#horizonMount');
-
-['off','soft','epic'].forEach(m=>{
-  const b=document.createElement('button');b.type='button';b.dataset.t='tr_'+m;b.dataset.tm=m;
-  b.onclick=()=>{S.tr=m;try{localStorage.setItem('tr',m);}catch(e){}trUI();};
-  $('#trs').appendChild(b);
-});
-const trUI=()=>document.querySelectorAll('#trs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===S.tr));
-
-$('#centerPadBtn').onclick=()=>toggleCenterPad();
-
-document.querySelectorAll('.lang button').forEach(b=>{b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('lang',lang);}catch(e){}apply();renderWheelUI();};});
-
-$('#qrMount').innerHTML=buildQrSvg(JAR_URL);
-$('#copyCard').onclick=()=>{
-  const btn=$('#copyCard');
-  const mark=()=>{btn.dataset.done='1';btn.textContent=T[lang].copied;setTimeout(()=>{delete btn.dataset.done;btn.textContent=T[lang].copy;},1800);};
-  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(CARD_NUM).then(mark).catch(()=>{});
-};
-
-if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
-}
-
-document.addEventListener('visibilitychange',()=>{if(isPadLive()&&ctx&&ctx.state!=='running') ctx.resume().catch(()=>{});});
-
-apply();
-trUI();
-renderWheelUI();
-</script>
+    document.getElementById('qrJarMount').innerHTML = buildQrSvg(JAR_URL);
+    renderLang();
+  </script>
 </body>
 </html>
