@@ -206,6 +206,28 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0;cursor:pointer}
 .copy-btn{padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--srf-hi);color:var(--acc);font:600 11.5px var(--font-ui);cursor:pointer}
 
 button:focus-visible,input:focus-visible,.horizon-dial:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+main{display:flex;flex-direction:column}
+.side,.stage{display:contents}
+.settings-collapse,.story,.about-seo,.free{order:1}
+.dial{container-type:inline-size;flex:none}
+.dial button.k-chord{font-size:5.6cqw}
+.mid-chord{font-size:8cqw}
+.extra-chords{height:auto;aspect-ratio:356/86;flex:none;container-type:inline-size}
+.extra-chords button{font-size:4cqw}
+button{touch-action:manipulation}
+/* початкова гама: мажори ледь світліші за мінори */
+.dial button.k-chord[data-q=maj],.extra-chords button[data-q=maj]{background:var(--srf-hi);border-color:#3b7a76}
+.dial button[data-q][aria-pressed=true],.extra-chords button[data-q][aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.dial button[data-q].pending,.extra-chords button[data-q].pending{border-color:var(--acc2)}
+
+@media (orientation:landscape) and (min-width:640px){
+  main{max-width:1500px;display:grid;grid-template-columns:minmax(270px,340px) minmax(0,1fr);column-gap:28px;align-items:start;align-content:start}
+  .top,p.lead,.story,.about-seo,.free{grid-column:1/-1}
+  .side{display:block;grid-column:1}
+  .stage{display:flex;flex-direction:column;align-items:center;grid-column:2}
+  .dial,.extra-chords{width:min(100%,max(280px,calc((100dvh - 210px) / 1.25)));max-width:none}
+}
 </style>
 </head>
 <body>
@@ -220,6 +242,7 @@ button:focus-visible,input:focus-visible,.horizon-dial:focus-visible,a:focus-vis
 </div>
 <p class="lead" data-t="lead"></p>
 
+<div class="side">
 <div class="keys-split">
   <div class="key-col">
     <div class="key-col-title" data-t="majCol"></div>
@@ -231,6 +254,18 @@ button:focus-visible,input:focus-visible,.horizon-dial:focus-visible,a:focus-vis
   </div>
 </div>
 
+<details class="settings-collapse">
+  <summary data-t="settingsSummary"></summary>
+  <div class="controls-open">
+    <h2 data-t="layers"></h2>
+    <div id="layers"></div>
+    <div class="trl" data-t="tr"></div>
+    <div class="seg" id="trs"></div>
+  </div>
+  <div id="horizonMount"></div>
+</details>
+</div>
+<div class="stage">
 <div class="dial" id="dial">
   <div class="dreamcatcher-bg" aria-hidden="true">
     <svg viewBox="0 0 360 532" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -317,16 +352,8 @@ button:focus-visible,input:focus-visible,.horizon-dial:focus-visible,a:focus-vis
 <p class="hint" data-t="hint"></p>
 <div id="statusMsg" role="status" aria-live="polite"></div>
 
-<details class="settings-collapse">
-  <summary data-t="settingsSummary"></summary>
-  <div class="controls-open">
-    <h2 data-t="layers"></h2>
-    <div id="layers"></div>
-    <div class="trl" data-t="tr"></div>
-    <div class="seg" id="trs"></div>
-  </div>
-  <div id="horizonMount"></div>
-</details>
+</div>
+
 
 <section class="story"><p id="story"></p></section>
 <section class="about-seo"><p id="aboutSeo"></p></section>
@@ -513,6 +540,7 @@ function updatePatternButtons(){
   const cp=$('#centerPadBtn');
   if(cp){
     const activePad=isPadLive();
+    window.AndroidHP?.playing(activePad);
     cp.setAttribute('aria-pressed',activePad);
     cp.textContent=activePad?D.stopBtn:D.startBtn;
   }
@@ -1373,7 +1401,7 @@ function tick(){
 }
 
 function startPadFromTonic(){
-  setStatus('');clearTimeout(closeTm);clearMorphTimers();
+  setStatus('');clearMorphTimers();
   if(!ensureAudioGraph()) return;
   ctx.resume().catch(()=>{});
 
@@ -1441,7 +1469,6 @@ function stopPadLayers(){
 }
 
 function toggleCenterPad(){
-  clearTimeout(closeTm);
   if(isPadLive()){
     stopPadLayers();
   }else{
@@ -1533,7 +1560,6 @@ function selectKeyAndMode(keyIdx,modeName){
 }
 
 function selectChordSlot(nextSlot){
-  clearTimeout(closeTm);
   const nowMs=performance.now();
   if(nowMs-lastChordInputAt < ANTI_SPAM_GUARD_MS) return;
   lastChordInputAt=nowMs;
@@ -1567,14 +1593,14 @@ function renderWheelUI(){
 
   chordButtons.forEach((b,idx)=>{
     const info=resolveSlotInfo({bank:'wheel',idx});
-    b.textContent=info.label;
+    b.textContent=info.label;b.dataset.q=info.qual;
     const isAct=isPadLive() && S.slot.bank==='wheel'&&S.slot.idx===idx;
     b.setAttribute('aria-pressed',isAct);
   });
 
   specialButtons.forEach((b,idx)=>{
     const info=resolveSlotInfo({bank:'special',idx});
-    b.textContent=info.label;
+    b.textContent=info.label;b.dataset.q=info.qual;
     const isAct=isPadLive() && S.slot.bank==='special'&&S.slot.idx===idx;
     b.setAttribute('aria-pressed',isAct);
   });
@@ -1651,8 +1677,17 @@ $('#copyCard').onclick=()=>{
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(CARD_NUM).then(mark).catch(()=>{});
 };
 
+document.addEventListener('keydown',e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,summary,a')) return;
+  const n=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6'].indexOf(e.code);
+  const x=['KeyQ','KeyW','KeyE'].indexOf(e.code);
+  if(n>=0) chordButtons[n].click();
+  else if(x>=0) specialButtons[x].click();
+  else if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();toggleCenterPad();}
+});
 document.addEventListener('visibilitychange',()=>{if(isPadLive()&&ctx&&ctx.state!=='running') ctx.resume().catch(()=>{});});
 
+if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 apply();
 trUI();
 renderWheelUI();
